@@ -1,0 +1,2287 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5ème — Séquence 5 — Séance 1 : L'éco-cabane</title>
+  <style>
+    :root {
+      --primaire: #15803d;
+      --primaire-fonce: #14532d;
+      --primaire-clair: #f0fdf4;
+      --accent: #1d4ed8;
+      --accent-clair: #eff6ff;
+      --violet: #4338ca;
+      --violet-clair: #eef2ff;
+      --secondaire: #0f172a;
+      --fond: #f1f5f9;
+      --carte: #ffffff;
+      --texte: #1e293b;
+      --texte-doux: #64748b;
+      --bordure: #cbd5e1;
+      --succes: #16a34a;
+      --succes-clair: #dcfce7;
+      --erreur: #dc2626;
+      --erreur-clair: #fee2e2;
+      --alerte: #d97706;
+      --alerte-clair: #fef3c7;
+      --rayon: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--fond);
+      color: var(--texte);
+      line-height: 1.5;
+      margin: 0;
+      padding-top: 54px;
+    }
+
+    .hud-barre {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: var(--secondaire);
+      color: #fff;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      font-size: 0.85rem;
+    }
+
+    .hud-niveaux { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hud-pill { background: rgba(255,255,255,0.14); padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+    .hud-pill.total { background: var(--primaire); font-weight: 700; }
+    .hud-actions button {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .hud-actions button:hover { background: rgba(255,255,255,0.28); }
+
+    .conteneur { max-width: 980px; margin: 0 auto; padding: 16px 16px 50px; }
+
+    header.entete-cours {
+      background: linear-gradient(135deg, var(--primaire-fonce), var(--primaire));
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: var(--rayon);
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.2);
+    }
+    .entete-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
+    .entete-badges span { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; }
+    header.entete-cours h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    header.entete-cours p { margin: 0; opacity: 0.94; font-size: 0.96rem; }
+
+    section.carte {
+      background: var(--carte);
+      border-radius: var(--rayon);
+      padding: 20px;
+      margin-bottom: 18px;
+      border: 1px solid var(--bordure);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    section.carte.bordure-verte { border-left: 5px solid var(--primaire); }
+
+    section.carte h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--primaire-fonce);
+      border-bottom: 2px solid var(--fond);
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge-niv { color: #fff; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
+    .n1 { background: #0284c7; }
+    .n2 { background: #0d9488; }
+    .n3 { background: #d97706; }
+    .n4 { background: #7c3aed; }
+
+    /* Critères d'apprentissage */
+    .criteres-conteneur { display: flex; flex-direction: column; gap: 8px; }
+    .critere-ligne {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.94rem;
+    }
+    .critere-badge {
+      background: var(--primaire-fonce);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    /* Situation déclenchante + image */
+    .situation-box {
+      background: #fefce8;
+      border: 1.5px solid #fde047;
+      border-left: 5px solid #eab308;
+      border-radius: 10px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: center;
+      margin: 12px 0;
+    }
+    @media (max-width: 760px) { .situation-box { grid-template-columns: 1fr; } }
+    .situation-img-carte {
+      background: #fff;
+      border: 1px solid var(--bordure);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .situation-img-carte img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+    }
+    .situation-img-legende {
+      font-size: 0.82rem;
+      color: var(--texte-doux);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* Boutons ressources vidéos & fiches */
+    .ressources-box {
+      background: var(--violet-clair);
+      border: 1.5px solid #c7d2fe;
+      border-left: 5px solid var(--violet);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    .ressources-box h3 { margin: 0 0 6px; color: #312e81; font-size: 1.05rem; }
+    .liste-liens-boutons { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; align-items: flex-start; }
+    .btn-ressource {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--violet);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: opacity 0.15s;
+    }
+    .btn-ressource:hover { opacity: 0.9; }
+    .btn-ressource.video { background: #1d4ed8; }
+
+    .grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grille-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) { .grille-2, .grille-3 { grid-template-columns: 1fr; } }
+
+    .encadre { padding: 12px 15px; border-radius: 8px; margin: 12px 0; border-left: 5px solid var(--accent); background: var(--accent-clair); }
+    .encadre.info { border-color: var(--succes); background: #f0fdf4; }
+    .encadre.alerte { border-color: var(--alerte); background: var(--alerte-clair); }
+
+    .champ-groupe { display: flex; flex-direction: column; gap: 4px; }
+    .champ-groupe label { font-weight: 700; font-size: 0.88rem; }
+    .champ-groupe input, .champ-groupe select { padding: 9px 12px; border: 1.5px solid var(--bordure); border-radius: 8px; font-size: 0.98rem; }
+    .check-dossier {
+      margin-top: 12px; display: flex; align-items: center; gap: 10px;
+      background: #f8fafc; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--bordure); font-weight: 600; cursor: pointer;
+    }
+    .check-dossier input { width: 18px; height: 18px; accent-color: var(--primaire); }
+
+    .bloc-exo { border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 10px; padding: 16px; margin: 14px 0; }
+    .exo-entete { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .exo-titre { font-weight: 700; font-size: 1.02rem; color: var(--secondaire); }
+    .exo-pts { background: #e2e8f0; color: var(--secondaire); font-weight: 700; font-size: 0.82rem; padding: 3px 10px; border-radius: 20px; }
+    .exo-pts.valide { background: var(--succes-clair); color: var(--succes); }
+    .exo-pts.echoue { background: var(--erreur-clair); color: var(--erreur); }
+
+    .corrige-exo {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 13px;
+      border-radius: 8px;
+      background: #fff;
+      border-left: 4px solid var(--primaire);
+      font-size: 0.9rem;
+    }
+    .corrige-exo.visible { display: block; }
+
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 8px;
+      font-weight: 600; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .btn-succes { background: var(--succes); }
+    .btn-secondaire { background: #475569; }
+
+    /* Rédaction IA */
+    .mots-cles-liste { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .mot-pill { padding: 4px 10px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; background: #e2e8f0; color: #475569; transition: all 0.2s; }
+    .mot-pill.trouve { background: var(--succes-clair); color: var(--succes); border: 1px solid var(--succes); }
+    textarea.zone-texte { width: 100%; min-height: 88px; padding: 10px 12px; border: 1.5px solid var(--bordure); border-radius: 8px; font-family: inherit; font-size: 0.96rem; resize: vertical; }
+    .texte-meta { display: flex; justify-content: flex-start; align-items: center; margin-top: 6px; font-size: 0.84rem; color: var(--texte-doux); font-weight: 600; }
+    .texte-meta.ok { color: var(--succes); }
+    .retour-ia { margin-top: 10px; padding: 10px 13px; border-radius: 8px; background: #fff; border: 1.5px solid #93c5fd; display: none; font-size: 0.92rem; }
+    .retour-ia.visible { display: block; }
+    .print-texte-eleve { display: none; }
+
+    /* Association libre avec 1 couleur par paire */
+    .assoc-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .assoc-col { display: flex; flex-direction: column; gap: 7px; }
+    .assoc-item {
+      padding: 10px 12px; background: #fff; border: 2px solid var(--bordure); border-radius: 8px;
+      cursor: pointer; font-weight: 500; text-align: left; transition: all 0.15s;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.92rem;
+    }
+    .assoc-item.selectionne { border-color: #0f172a; background: #e2e8f0; box-shadow: 0 0 0 2px rgba(15,23,42,0.2); }
+    .badge-paire {
+      color: #fff; font-size: 0.74rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 12px; white-space: nowrap;
+    }
+    .assoc-item.paire-c1 { border-color: #2563eb; background: #eff6ff; }
+    .assoc-item.paire-c1 .badge-paire { background: #2563eb; }
+    .assoc-item.paire-c2 { border-color: #7c3aed; background: #f5f3ff; }
+    .assoc-item.paire-c2 .badge-paire { background: #7c3aed; }
+    .assoc-item.paire-c3 { border-color: #d97706; background: #fffbeb; }
+    .assoc-item.paire-c3 .badge-paire { background: #d97706; }
+    .assoc-item.paire-c4 { border-color: #db2777; background: #fdf2f8; }
+    .assoc-item.paire-c4 .badge-paire { background: #db2777; }
+
+    .assoc-item.ok { border-color: var(--succes) !important; background: var(--succes-clair) !important; color: #14532d; }
+    .assoc-item.ok .badge-paire { background: var(--succes) !important; }
+    .assoc-item.ko { border-color: var(--erreur) !important; background: var(--erreur-clair) !important; color: #7f1d1d; }
+    .assoc-item.ko .badge-paire { background: var(--erreur) !important; }
+
+    /* Tri en bacs libre */
+    .tri-reserve { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; padding: 9px; background: #fff; border-radius: 8px; border: 1px dashed var(--bordure); margin-bottom: 10px; }
+    .tri-chip { padding: 6px 12px; background: var(--accent); color: #fff; border-radius: 20px; font-weight: 600; font-size: 0.88rem; cursor: pointer; border: 2px solid transparent; }
+    .tri-chip.selectionne { border-color: var(--secondaire); transform: scale(1.05); box-shadow: 0 2px 8px rgba(0,0,0,0.25); background: #1e40af; }
+    .tri-chip.place { background: #0284c7; }
+    .tri-chip.ok { background: var(--succes); }
+    .tri-chip.ko { background: var(--erreur); }
+    .tri-bac { background: #fff; border: 2px solid var(--bordure); border-radius: 10px; padding: 10px 12px; min-height: 95px; cursor: pointer; }
+    .tri-bac:hover { border-color: var(--accent); }
+    .tri-bac h4 { margin: 0 0 8px; font-size: 0.94rem; color: var(--secondaire); }
+    .tri-bac-contenu { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Texte à trous libre */
+    .banque-mots { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .mot-banque { padding: 5px 11px; background: #fff; border: 1.5px solid var(--accent); color: var(--accent); border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .mot-banque.utilise { opacity: 0.35; text-decoration: line-through; }
+    .trou { display: inline-block; min-width: 110px; padding: 1px 9px; margin: 2px 3px; border-bottom: 2.5px solid var(--accent); background: var(--accent-clair); color: var(--accent); font-weight: 700; text-align: center; border-radius: 4px; cursor: pointer; }
+    .trou.actif { background: #fde047; color: #000; }
+    .trou.rempli { background: #dbeafe; border-color: var(--accent); color: var(--accent); }
+    .trou.ok { background: var(--succes-clair); border-color: var(--succes); color: var(--succes); }
+    .trou.ko { background: var(--erreur-clair); border-color: var(--erreur); color: var(--erreur); }
+
+    /* Chaîne d'énergie interactive */
+    .banque-energies { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .energie-pill {
+      padding: 6px 12px; background: #fff; border: 2px solid var(--accent); color: var(--accent);
+      border-radius: 20px; font-weight: 700; font-size: 0.86rem; cursor: pointer; transition: all 0.15s;
+    }
+    .energie-pill:hover { background: var(--accent-clair); }
+    .chaine-schema {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #f8fafc; padding: 10px 8px; border-radius: 10px; border: 1px solid #e2e8f0;
+    }
+    .chaine-slot {
+      flex: 1; min-height: 58px; padding: 5px 6px; border: 2.5px dashed var(--accent);
+      background: var(--accent-clair); border-radius: 8px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; font-weight: 700; font-size: 0.82rem; color: var(--accent); transition: all 0.15s;
+    }
+    .chaine-slot.actif { background: #fef08a; border-color: #ca8a04; border-style: solid; color: #854d0e; }
+    .chaine-slot.rempli { background: #dbeafe; border-style: solid; border-color: #2563eb; color: #1e3a8a; }
+    .chaine-slot.ok { background: var(--succes-clair) !important; border-style: solid !important; border-color: var(--succes) !important; color: #14532d !important; }
+    .chaine-slot.ko { background: var(--erreur-clair) !important; border-style: solid !important; border-color: var(--erreur) !important; color: #7f1d1d !important; }
+    .chaine-conv {
+      flex: 1.1; min-height: 58px; padding: 6px; background: var(--secondaire); color: #fff;
+      border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; font-weight: 700; font-size: 0.83rem;
+    }
+    .chaine-fleche { font-size: 1.2rem; font-weight: 900; color: var(--secondaire); }
+
+    /* Ordre libre */
+    .ordre-liste { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 7px; }
+    .ordre-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; padding: 9px 12px; border: 1.5px solid var(--bordure); border-radius: 8px; font-size: 0.93rem; }
+    .ordre-item.ok { border-color: var(--succes); background: var(--succes-clair); }
+    .ordre-item.ko { border-color: var(--erreur); background: var(--erreur-clair); }
+    .ordre-btns button { padding: 3px 9px; margin-left: 4px; border: 1px solid var(--bordure); background: #f1f5f9; border-radius: 6px; cursor: pointer; font-weight: 700; }
+
+    /* QCM libre */
+    .qcm-options { display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
+    .qcm-option { display: flex; align-items: center; gap: 10px; padding: 9px 13px; background: #fff; border: 1.5px solid var(--bordure); border-radius: 8px; cursor: pointer; font-size: 0.93rem; }
+    .qcm-option.selectionne { border-color: var(--accent); background: var(--accent-clair); font-weight: 600; }
+    .qcm-option.ok { border-color: var(--succes); background: var(--succes-clair); font-weight: 600; }
+    .qcm-option.ko { border-color: var(--erreur); background: var(--erreur-clair); }
+
+    /* Cartes à choix multiples */
+    .choix-groupe { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .choix-carte {
+      padding: 8px 11px;
+      background: #f8fafc;
+      border: 1.5px solid var(--bordure);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.89rem;
+      line-height: 1.35;
+      text-align: left;
+    }
+    .choix-carte:hover { border-color: var(--accent); }
+    .choix-carte.selectionne { border-color: var(--accent); background: var(--accent-clair); font-weight: 600; }
+    .choix-carte.ok { border-color: var(--succes); background: var(--succes-clair); color: #14532d; font-weight: 600; }
+    .choix-carte.ko { border-color: var(--erreur); background: var(--erreur-clair); color: #7f1d1d; font-weight: 600; }
+
+    /* Banc d'essai animé */
+    .simu-scene { background: #fff; border: 1.5px solid var(--bordure); border-radius: 8px; padding: 10px; text-align: center; margin-bottom: 8px; }
+    .simu-etat { display: none; }
+    .simu-etat.actif { display: block; }
+
+    @keyframes tournerRotor { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes fluxElectrique { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+    @keyframes haloLampe { 0%, 100% { opacity: 0.55; transform: scale(0.95); } 50% { opacity: 0.95; transform: scale(1.08); } }
+    @keyframes vaEtVientVerin { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-48px); } }
+    .anim-rotor { transform-origin: 55px 48px; animation: tournerRotor 1.2s linear infinite; }
+    .anim-courant { stroke-dasharray: 6, 6; animation: fluxElectrique 0.6s linear infinite; }
+    .anim-halo { transform-origin: 225px 48px; animation: haloLampe 0.8s ease-in-out infinite; }
+    .anim-verin-tige { animation: vaEtVientVerin 2.4s ease-in-out infinite; }
+
+    /* Bilan corrigé avec 4 couleurs de maîtrise (Rouge, Jaune, Vert, Vert foncé) */
+    #bilan-resultat-complet { display: none; }
+    #bilan-resultat-complet.visible { display: block; }
+
+    .bilan-entete-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .note-badge-grand {
+      background: var(--primaire-clair);
+      border: 2.5px solid var(--primaire);
+      color: var(--primaire-fonce);
+      font-size: 1.7rem;
+      font-weight: 800;
+      padding: 5px 16px;
+      border-radius: 10px;
+    }
+
+    .comp-eval-box {
+      border: 2px solid #dc2626;
+      background: #fef2f2;
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .comp-statut-pill {
+      display: inline-block;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin: 6px 0 10px;
+    }
+
+    /* Rouge : Insuffisant (N1 seul ou N1 non atteint) */
+    .comp-eval-box.niv-rouge { border-color: #dc2626; background: #fef2f2; }
+    .comp-eval-box.niv-rouge .comp-statut-pill { background: #dc2626; color: #fff; }
+
+    /* Jaune : Fragile (N1 + N2) */
+    .comp-eval-box.niv-jaune { border-color: #eab308; background: #fefce8; }
+    .comp-eval-box.niv-jaune .comp-statut-pill { background: #facc15; color: #422006; border: 1px solid #ca8a04; }
+
+    /* Vert : Satisfaisant (N1 + N2 + N3) */
+    .comp-eval-box.niv-vert { border-color: #22c55e; background: #f0fdf4; }
+    .comp-eval-box.niv-vert .comp-statut-pill { background: #22c55e; color: #fff; }
+
+    /* Vert foncé : Très satisfaisant (N1 + N2 + N3 + N4) */
+    .comp-eval-box.niv-vert-fonce { border-color: #14532d; background: #dcfce7; }
+    .comp-eval-box.niv-vert-fonce .comp-statut-pill { background: #14532d; color: #fff; }
+
+    .comp-paliers-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    @media (max-width: 720px) { .comp-paliers-row { grid-template-columns: 1fr 1fr; } }
+    .palier-pill {
+      background: #fff;
+      border: 1.5px solid var(--bordure);
+      border-radius: 7px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    .palier-pill.ok { border-color: var(--succes); color: var(--succes); background: #f0fdf4; }
+    .palier-pill.ko { border-color: #fca5a5; color: #991b1b; }
+
+    .bilan-7-cases {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    @media (max-width: 820px) { .bilan-7-cases { grid-template-columns: repeat(2, 1fr); } }
+    .bilan-mini-carte {
+      background: #f8fafc;
+      border: 1.5px solid var(--bordure);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+    .bilan-mini-carte.total-carte {
+      background: var(--primaire-clair);
+      border: 2px solid var(--primaire);
+    }
+    .bilan-mini-titre { font-size: 0.78rem; color: var(--texte-doux); font-weight: 600; }
+    .bilan-mini-score { font-size: 1.05rem; font-weight: 800; color: var(--secondaire); }
+    .bilan-mini-carte.total-carte .bilan-mini-score { color: var(--primaire-fonce); }
+    .tag-statut {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin: 0 auto;
+    }
+    .tag-statut.ok { background: var(--succes-clair); color: var(--succes); }
+    .tag-statut.ko { background: var(--erreur-clair); color: var(--erreur); }
+
+    .encadre-ortho {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-left: 5px solid var(--erreur);
+      border-radius: 8px;
+      padding: 10px 13px;
+      margin-top: 9px;
+      font-size: 0.92rem;
+    }
+    .encadre-ortho.ok {
+      background: #f0fdf4;
+      border-color: #86efac;
+      border-left-color: var(--succes);
+    }
+
+    .bilan-appreciation-ia {
+      background: var(--accent-clair);
+      border: 1.5px solid #93c5fd;
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 13px;
+      margin-top: 9px;
+      font-size: 0.92rem;
+    }
+
+    /* Optimisation maximale de l'impression PDF (5 à 6 pages A4 Portrait) */
+    @page {
+      size: A4 portrait;
+      margin: 7mm 8mm;
+    }
+
+    @media print {
+      body { padding-top: 0; background: #fff; font-size: 8.5pt; line-height: 1.28; }
+      .hud-barre, .btn, .banque-mots, .banque-energies, .ordre-btns, .hud-actions, .texte-meta, .ressources-box, #rappel-rendu-pronote, #statut-validation {
+        display: none !important;
+      }
+      .conteneur { max-width: 100%; padding: 0; }
+      header.entete-cours {
+        background: #f0fdf4 !important;
+        color: #14532d !important;
+        border: 1.5px solid #15803d !important;
+        box-shadow: none !important;
+        padding: 8px 12px !important;
+        margin-bottom: 7px !important;
+      }
+      header.entete-cours h1 { font-size: 12pt !important; margin-bottom: 2px !important; }
+      header.entete-cours p { font-size: 8.5pt !important; }
+      .entete-badges { margin-bottom: 4px !important; font-size: 7pt !important; }
+      .entete-badges span {
+        background: #dcfce7 !important;
+        color: #14532d !important;
+        border: 1px solid #86efac !important;
+        padding: 1px 7px !important;
+      }
+      section.carte {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        padding: 8px 10px !important;
+        margin-bottom: 7px !important;
+      }
+      section.carte h2 {
+        font-size: 10.2pt !important;
+        padding-bottom: 4px !important;
+        margin-bottom: 6px !important;
+        break-after: avoid;
+      }
+      .champ-groupe input, .champ-groupe select { padding: 4px 8px !important; font-size: 8.5pt !important; }
+      .check-dossier { margin-top: 6px !important; padding: 5px 8px !important; font-size: 8.2pt !important; }
+      .criteres-conteneur { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 5px !important; }
+      .critere-ligne { padding: 4px 7px !important; margin-bottom: 0 !important; font-size: 8pt !important; }
+      .situation-box {
+        padding: 8px !important;
+        gap: 10px !important;
+        margin: 6px 0 !important;
+        grid-template-columns: 1.65fr 0.85fr !important;
+        break-inside: avoid;
+      }
+      .situation-img-carte { padding: 4px !important; }
+      .situation-img-carte img { max-height: 112px !important; width: auto !important; margin: 0 auto !important; }
+      .situation-img-legende { font-size: 7pt !important; margin-top: 3px !important; }
+      .bloc-exo { break-inside: avoid; padding: 6px 9px !important; margin: 5px 0 !important; }
+      .exo-entete { margin-bottom: 5px !important; }
+      .exo-titre { font-size: 9pt !important; }
+      .exo-pts { font-size: 7.5pt !important; padding: 2px 7px !important; }
+      .mots-cles-liste { margin: 4px 0 !important; gap: 4px !important; }
+      .mot-pill { font-size: 7.2pt !important; padding: 1px 6px !important; }
+      .corrige-exo, .retour-ia { margin-top: 5px !important; padding: 5px 8px !important; font-size: 8pt !important; }
+      .encadre { padding: 6px 9px !important; margin: 6px 0 !important; font-size: 8.2pt !important; }
+      .assoc-grille { gap: 7px !important; }
+      .assoc-col { gap: 4px !important; }
+      .assoc-item { padding: 4px 8px !important; font-size: 8.1pt !important; }
+      .tri-reserve { min-height: 0 !important; padding: 4px !important; margin-bottom: 5px !important; }
+      .tri-bac { min-height: 55px !important; padding: 6px 8px !important; }
+      .tri-chip { padding: 3px 8px !important; font-size: 8pt !important; }
+      .ordre-liste { gap: 4px !important; margin-bottom: 5px !important; }
+      .ordre-item { padding: 4px 8px !important; font-size: 8.2pt !important; }
+      .qcm-options { gap: 4px !important; margin-bottom: 4px !important; }
+      .qcm-option { padding: 4px 8px !important; font-size: 8.2pt !important; }
+      .choix-carte { padding: 4px 8px !important; font-size: 8pt !important; }
+      .choix-carte:not(.ok):not(.ko) { display: none !important; }
+      .chaine-schema { padding: 5px !important; }
+      .chaine-slot, .chaine-conv { min-height: 40px !important; font-size: 7.8pt !important; padding: 3px !important; }
+      .simu-scene { padding: 4px !important; margin-bottom: 4px !important; }
+      svg { max-height: 56px !important; width: 100% !important; }
+      textarea.zone-texte { display: none !important; }
+      .print-texte-eleve {
+        display: block;
+        padding: 5px 8px;
+        border: 1px solid #94a3b8;
+        border-radius: 5px;
+        background: #fff;
+        min-height: 22px;
+        white-space: pre-wrap;
+        font-size: 8.4pt;
+      }
+      #synthese-corrige-officiel table { font-size: 7.8pt !important; }
+      #synthese-corrige-officiel th, #synthese-corrige-officiel td { padding: 3px 6px !important; }
+      .comp-eval-box, .bilan-7-cases, .encadre-ortho, .bilan-appreciation-ia { break-inside: avoid; }
+      .comp-eval-box { padding: 8px 10px !important; margin-bottom: 8px !important; }
+      .bilan-7-cases { grid-template-columns: repeat(7, 1fr) !important; gap: 4px !important; margin: 7px 0 !important; }
+      .bilan-mini-carte { padding: 4px 3px !important; }
+      .bilan-mini-score { font-size: 8.8pt !important; }
+      .note-badge-grand { font-size: 13pt !important; padding: 3px 10px !important; }
+      .encadre-ortho, .bilan-appreciation-ia { padding: 6px 9px !important; margin-top: 6px !important; font-size: 8.2pt !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hud-barre">
+    <div class="hud-niveaux" id="hud-contenu">
+      <span class="hud-pill total">Progression : <span id="prog-faits">0</span> / <span id="prog-total">0</span> exercices complétés</span>
+    </div>
+    <div class="hud-actions">
+      <button type="button" onclick="reinitialiserActivite()" title="Effacer mes réponses">🔄 Reset</button>
+    </div>
+  </div>
+
+  <div class="conteneur">
+
+<script>
+  window.CONFIG_SEANCE = {
+    idActivite: "5eme_Seq5_Sea1_EcoCabane",
+    classes: ["5A", "5B", "5C"]
+  };
+</script>
+
+<header class="entete-cours">
+  <div class="entete-badges">
+    <span>5ème — Séquence 5 — Séance 1</span>
+    <span>Compétence : SFC1 / SFC11</span>
+  </div>
+  <h1>5ème — Séquence 5 — Séance 1 : L'éco-cabane</h1>
+  <p>Technologie • Formes d'énergie, conversions et chaînes d'énergie</p>
+</header>
+
+<!-- IDENTIFICATION -->
+<section class="carte" id="carte-identite">
+  <h2>Identification de l'élève</h2>
+  <div class="grille-3">
+    <div class="champ-groupe">
+      <label for="eleve-nom">Nom *</label>
+      <input type="text" id="eleve-nom" placeholder="Ex : DUPONT" oninput="sauvegarderEtat()">
+    </div>
+    <div class="champ-groupe">
+      <label for="eleve-prenom">Prénom *</label>
+      <input type="text" id="eleve-prenom" placeholder="Ex : Camille" oninput="sauvegarderEtat()">
+    </div>
+    <div class="champ-groupe">
+      <label for="eleve-classe">Classe *</label>
+      <select id="eleve-classe" onchange="sauvegarderEtat()">
+        <option value="">-- Choisir --</option>
+      </select>
+    </div>
+  </div>
+  <label class="check-dossier">
+    <input type="checkbox" id="check-dossier" onchange="sauvegarderEtat()">
+    <span>J'ai bien créé le dossier « Séquence 5 Séance 1 » au bon emplacement (PC ou iPad).</span>
+  </label>
+</section>
+
+<!-- COMPÉTENCES, CONNAISSANCES ET CRITÈRES D'APPRENTISSAGE -->
+<section class="carte bordure-verte">
+  <h2>Compétences et connaissances travaillées dans l'activité</h2>
+  <ul style="margin:8px 0 0; padding-left:20px; line-height:1.65;">
+    <li><strong>Thématique :</strong> SFC — Structure, fonctionnement, comportement : des objets et des systèmes techniques à comprendre</li>
+    <li><strong>Compétence :</strong> SFC1 — Décrire et caractériser l'organisation interne d'un objet ou d'un système technique et ses échanges avec son environnement (énergies, données)</li>
+    <li><strong>Sous-thème :</strong> T6 — Fonctions, solutions, constituants de la chaîne d'énergie</li>
+    <li><strong>Compétence détaillée :</strong> SFC11 — Associer des solutions techniques à une ou des fonctions techniques</li>
+    <li><strong>Connaissances :</strong>
+      <ul style="margin:4px 0 0; padding-left:20px;">
+        <li>Les conversions d'énergie des constituants suivants : <em>moteur électrique, lampe, radiateur, génératrice, vérin</em></li>
+        <li>Les différentes formes d'énergie : <em>électrique, cinétique, potentielle, thermique, lumineuse (rayonnement)</em></li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section class="carte bordure-verte">
+  <h2>Critères d'apprentissage (niveaux de maîtrise progressifs)</h2>
+  <div class="criteres-conteneur">
+    <div class="critere-ligne">
+      <span class="critere-badge">N1</span>
+      <span>Je sais citer les solutions techniques qui permettent de convertir l'énergie dans un système et repérer les formes d'énergie qu'elles utilisent ou produisent.</span>
+    </div>
+    <div class="critere-ligne">
+      <span class="critere-badge">N2</span>
+      <span>Et je sais associer une solution technique (comme un moteur ou une lampe) à la conversion d'énergie exacte qu'elle réalise au sein d'un système.</span>
+    </div>
+    <div class="critere-ligne">
+      <span class="critere-badge">N3</span>
+      <span>Et je sais compléter la chaîne d'énergie d'un objet technique en associant correctement les formes d'énergie impliquées et les composants qui assurent les conversions.</span>
+    </div>
+    <div class="critere-ligne">
+      <span class="critere-badge">N4</span>
+      <span>Et je sais analyser le fonctionnement d'un système complet et inconnu pour détailler chaque conversion d'énergie et justifier la pertinence des composants techniques (moteur, radiateur, etc.) utilisés.</span>
+    </div>
+  </div>
+</section>
+
+<!-- SITUATION DÉCLENCHANTE AVEC IMAGE + VIDÉOS + QUESTIONS OUVERTES -->
+<section class="carte">
+  <h2>Situation problématique de l'activité</h2>
+
+  <div class="situation-box">
+    <div>
+      <p style="margin-top:0;">« Le club nature du collège a un grand projet : installer une <strong>éco-cabane d'observation</strong> en bordure de forêt. Pour être respectueuse de l'environnement, cette cabane ne sera pas reliée au réseau électrique de la ville ; elle doit être <strong>100 % autonome</strong>.</p>
+      <p>Les élèves ont listé plusieurs besoins : il faut pouvoir <strong>s'éclairer</strong> le soir, se <strong>réchauffer</strong> lors des matins d'hiver, <strong>ouvrir et fermer</strong> le lourd panneau d'aération sur le toit, <strong>remonter l'eau</strong> d'un puits voisin et <strong>produire sa propre électricité</strong> (avec le vent, le soleil ou une manivelle manuelle).</p>
+      <p style="margin-bottom:0;">Dans l'atelier de Technologie, une caisse contient plusieurs composants : un <strong>moteur électrique</strong>, une <strong>lampe</strong>, un <strong>radiateur</strong>, une <strong>génératrice</strong> et un <strong>vérin</strong>. Les élèves doivent comprendre quelle forme d'énergie chaque composant utilise ou fabrique. »</p>
+    </div>
+    <div class="situation-img-carte">
+      <img src="eco_cabane.jpg" alt="Projet d'éco-cabane autonome d'observation en bordure de forêt" onerror="this.style.display='none'">
+      <div class="situation-img-legende">Projet d'éco-cabane autonome d'observation en bordure de forêt</div>
+    </div>
+  </div>
+
+  <!-- VIDÉOS DE COURS (remplace les # par tes liens YouTube / PeerTube / Drive) -->
+  <div class="ressources-box">
+    <h3>🎬 Vidéos de cours à visionner avant ou pendant l'activité</h3>
+    <p style="margin:0; font-size:0.92rem;">Regarde attentivement ces deux capsules vidéo pour découvrir les formes d'énergie et le fonctionnement des convertisseurs :</p>
+    <div class="liste-liens-boutons">
+      <a href="https://podeduc.apps.education.fr/video/113181-sfc1a-les-differentes-formes-denergie-electrique-cinetique-potentielle-thermique-lumineuse" target="_blank" class="btn-ressource video">▶️ Vidéo de cours 1 : Les différentes formes d'énergie</a>
+      <a href="https://podeduc.apps.education.fr/video/113172-sfc1b-les-conversions-denergie-des-constituants-suivants-moteur-electrique-lampe-radiateur-generatrice-verin" target="_blank" class="btn-ressource video">▶️ Vidéo de cours 2 : Les conversions et la chaîne d'énergie</a>
+    </div>
+  </div>
+
+  <!-- QUESTION 1 : CONSTATS (2 PTS) -->
+  <div class="bloc-exo" data-exercice="redaction-ia" data-niveau="OUV" data-points="2" data-min-chars="80"
+       data-mots="autonome,besoins,composants,énergie,utilise / fabrique"
+       data-consigne-ia="L'élève doit formuler les constats de la situation déclenchante : 1) l'éco-cabane doit être 100% autonome en énergie sans réseau électrique pour assurer plusieurs besoins (éclairer, chauffer, ouvrir le toit, pomper l'eau, produire de l'électricité) ; 2) il faut identifier quelle forme d'énergie chaque composant de la caisse (moteur, lampe, radiateur, génératrice, vérin) utilise ou fabrique.">
+    <div class="exo-entete">
+      <span class="exo-titre">1. Quels constats faites-vous de la situation déclenchante ci-dessus ?</span>
+      <span class="exo-pts">Barème : 2 pt(s)</span>
+    </div>
+    <p><em>Rédige de vraies phrases construites ayant du sens en intégrant les mots-clés ci-dessous (ils passent au vert dès que tu les écris) :</em></p>
+    <div class="mots-cles-liste"></div>
+    <textarea class="zone-texte" placeholder="Je constate que l'éco-cabane..."></textarea>
+    <div class="print-texte-eleve"></div>
+    <div class="texte-meta">
+      <span class="compteur-chars">0 / 80 caractères min.</span>
+    </div>
+    <div class="retour-ia"></div>
+  </div>
+
+  <div class="encadre alerte">
+    <strong>Problème à résoudre :</strong> Comment choisir et associer les bons composants techniques pour transformer l'énergie et assurer les fonctions de notre éco-cabane autonome ?
+  </div>
+
+  <!-- QUESTION 2 : HYPOTHÈSES (2 PTS) -->
+  <div class="bloc-exo" data-exercice="redaction-ia" data-niveau="OUV" data-points="2" data-min-chars="80"
+       data-mots="énergie,composants,convertir / associer,produire / stocker"
+       data-consigne-ia="L'élève doit proposer une hypothèse cohérente pour résoudre le problème : par exemple, associer à chaque besoin un composant capable de convertir une forme d'énergie en une autre (ex: panneau solaire ou éolienne/génératrice pour produire l'électricité, batterie pour la stocker, moteur/lampe/radiateur/vérin pour assurer les fonctions).">
+    <div class="exo-entete">
+      <span class="exo-titre">2. Quelles sont vos idées ou hypothèses pour résoudre le problème ci-dessus ?</span>
+      <span class="exo-pts">Barème : 2 pt(s)</span>
+    </div>
+    <p><em>Rédige une hypothèse complète ayant du sens en utilisant les mots-clés proposés :</em></p>
+    <div class="mots-cles-liste"></div>
+    <textarea class="zone-texte" placeholder="Je pense que pour rendre l'éco-cabane autonome, il faut..."></textarea>
+    <div class="print-texte-eleve"></div>
+    <div class="texte-meta">
+      <span class="compteur-chars">0 / 80 caractères min.</span>
+    </div>
+    <div class="retour-ia"></div>
+  </div>
+</section>
+
+<section class="carte">
+  <h2><span class="badge-niv n1">Niveau 1 — Connaissance</span> Identifier et nommer les formes d'énergie et les composants</h2>
+
+  <h3>Lexique visuel : Découvre les composants techniques à connaître</h3>
+  <div class="grille-2">
+    <div class="encadre">
+      <svg viewBox="0 0 260 85" style="width:100%; height:85px; display:block; margin-bottom:6px;">
+        <line x1="15" y1="16" x2="75" y2="16" stroke="#dc2626" stroke-width="2.5"/>
+        <polygon points="15,16 23,12 23,20" fill="#dc2626"/>
+        <polygon points="75,16 67,12 67,20" fill="#dc2626"/>
+        <text x="45" y="11" font-size="10" font-weight="bold" fill="#dc2626" text-anchor="middle">Translation</text>
+        <rect x="25" y="34" width="75" height="10" fill="#cbd5e1" stroke="#475569"/>
+        <circle cx="20" cy="39" r="7" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+        <rect x="100" y="26" width="110" height="26" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+        <text x="155" y="43" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Corps</text>
+        <rect x="125" y="52" width="75" height="22" rx="4" fill="#1e293b"/>
+        <text x="162" y="67" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Moteur</text>
+        <path d="M 200 63 Q 230 63 230 78" fill="none" stroke="#1e293b" stroke-width="2"/>
+      </svg>
+      <strong>1. Un vérin électrique :</strong> Transforme l'énergie électrique en mouvement de poussée en ligne droite (translation).
+    </div>
+
+    <div class="encadre">
+      <svg viewBox="0 0 260 85" style="width:100%; height:85px; display:block; margin-bottom:6px;">
+        <circle cx="32" cy="24" r="14" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+        <line x1="50" y1="26" x2="82" y2="38" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,2"/>
+        <line x1="48" y1="36" x2="80" y2="48" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,2"/>
+        <text x="42" y="58" font-size="10" font-weight="bold" fill="#b45309" text-anchor="middle">Lumière</text>
+        <polygon points="90,15 185,15 195,70 100,70" fill="#1d4ed8" stroke="#0f172a" stroke-width="2"/>
+        <line x1="122" y1="15" x2="132" y2="70" stroke="#93c5fd" stroke-width="1.5"/>
+        <line x1="154" y1="15" x2="164" y2="70" stroke="#93c5fd" stroke-width="1.5"/>
+        <line x1="95" y1="42" x2="190" y2="42" stroke="#93c5fd" stroke-width="1.5"/>
+        <path d="M 192 55 Q 220 55 230 68" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        <path d="M 194 63 Q 220 63 230 76" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="242" y="75" font-size="10" font-weight="bold" fill="#334155">+ / -</text>
+      </svg>
+      <strong>2. Un panneau photovoltaïque :</strong> Capte l'énergie lumineuse du soleil pour la convertir en énergie électrique.
+    </div>
+
+    <div class="encadre">
+      <svg viewBox="0 0 260 85" style="width:100%; height:85px; display:block; margin-bottom:6px;">
+        <path d="M 45 20 A 22 22 0 1 0 45 64" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+        <polygon points="45,16 52,21 43,25" fill="#0284c7"/>
+        <text x="32" y="78" font-size="10" font-weight="bold" fill="#0284c7" text-anchor="middle">Rotation</text>
+        <rect x="52" y="37" width="35" height="10" fill="#64748b"/>
+        <rect x="87" y="20" width="95" height="44" rx="6" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+        <text x="134" y="46" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Génératrice</text>
+        <line x1="182" y1="34" x2="220" y2="34" stroke="#dc2626" stroke-width="2.5"/>
+        <line x1="182" y1="50" x2="220" y2="50" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="235" y="46" font-size="10" font-weight="bold" fill="#334155">Élec.</text>
+      </svg>
+      <strong>3. Une génératrice :</strong> Convertit un mouvement de rotation (énergie cinétique) en énergie électrique.
+    </div>
+
+    <div class="encadre">
+      <svg viewBox="0 0 260 85" style="width:100%; height:85px; display:block; margin-bottom:6px;">
+        <path d="M 20 30 Q 45 25 65 30" fill="none" stroke="#0ea5e9" stroke-width="2"/>
+        <path d="M 15 45 Q 40 40 60 45" fill="none" stroke="#0ea5e9" stroke-width="2"/>
+        <text x="38" y="62" font-size="10" font-weight="bold" fill="#0284c7" text-anchor="middle">Vent</text>
+        <line x1="125" y1="35" x2="125" y2="78" stroke="#475569" stroke-width="5"/>
+        <polygon points="125,35 121,8 129,8" fill="#cbd5e1" stroke="#334155"/>
+        <polygon points="125,35 150,50 146,56" fill="#cbd5e1" stroke="#334155"/>
+        <polygon points="125,35 100,50 104,56" fill="#cbd5e1" stroke="#334155"/>
+        <circle cx="125" cy="35" r="5" fill="#1d4ed8"/>
+        <text x="205" y="45" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">Pales + Génératrice</text>
+      </svg>
+      <strong>4. Une éolienne :</strong> Le vent fait tourner les pales (énergie cinétique) qui entraînent une génératrice électrique.
+    </div>
+  </div>
+
+  <div class="encadre info" style="text-align:center;">
+    <strong>Schéma modèle d'une chaîne de conversion d'énergie :</strong><br><br>
+    <span style="display:inline-block; padding:8px 14px; background:#fff; border:2px solid #0284c7; border-radius:8px; font-weight:700;">Énergie d'entrée<br><small style="font-weight:400;">(reçue par le composant)</small></span>
+    <span style="font-size:1.3rem; font-weight:700; margin:0 8px;">➔</span>
+    <span style="display:inline-block; padding:8px 16px; background:#1d4ed8; color:#fff; border-radius:8px; font-weight:700;">CONVERTISSEUR<br><small style="font-weight:400;">(Moteur, Lampe, Vérin, Radiateur...)</small></span>
+    <span style="font-size:1.3rem; font-weight:700; margin:0 8px;">➔</span>
+    <span style="display:inline-block; padding:8px 14px; background:#fff; border:2px solid #16a34a; border-radius:8px; font-weight:700;">Énergie utile de sortie<br><small style="font-weight:400;">(produite pour assurer la fonction)</small></span>
+  </div>
+
+  <!-- EXERCICE 1 : ASSOCIATION LIBRE (3 PTS) -->
+  <div class="bloc-exo" data-exercice="association" data-niveau="N1" data-points="3">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 1 — Jeu d'association : Relie chaque composant à sa conversion</span>
+      <span class="exo-pts">Barème : 3 pt(s)</span>
+    </div>
+    <p><em>Mode d'emploi : touche ou clique d'abord sur un composant à gauche, puis sur la conversion d'énergie à droite (clique à nouveau sur une paire pour la modifier).</em></p>
+    <div class="assoc-grille">
+      <div class="assoc-col">
+        <button type="button" class="assoc-item" data-paire="2">💡 La lampe d'éclairage</button>
+        <button type="button" class="assoc-item" data-paire="3">🔥 Le radiateur d'appoint</button>
+        <button type="button" class="assoc-item" data-paire="1">📏 Le vérin électrique du toit</button>
+      </div>
+      <div class="assoc-col">
+        <button type="button" class="assoc-item" data-paire="1">Convertir l'énergie électrique en mouvement de poussée en ligne droite (translation)</button>
+        <button type="button" class="assoc-item" data-paire="2">Convertir l'énergie électrique en énergie lumineuse (rayonnement) pour éclairer</button>
+        <button type="button" class="assoc-item" data-paire="3">Convertir l'énergie électrique en énergie thermique (chaleur) pour réchauffer</button>
+      </div>
+    </div>
+    <div class="corrige-exo"><strong>Correction attendue :</strong> Lampe ➔ Énergie électrique vers lumineuse | Radiateur ➔ Énergie électrique vers thermique | Vérin ➔ Énergie électrique vers translation rectiligne.</div>
+  </div>
+
+  <!-- EXERCICE 2 : TRI EN BACS LIBRE (1 PT) -->
+  <div class="bloc-exo" data-exercice="tri-bacs" data-niveau="N1" data-points="1">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 2 — Jeu de tri rapide : Producteurs ou consommateurs d'électricité ?</span>
+      <span class="exo-pts">Barème : 1 pt(s)</span>
+    </div>
+    <p><em>Touche ou clique sur une étiquette ci-dessous, puis clique sur le bac dans lequel tu veux la ranger (clique sur une étiquette déjà rangée pour la retirer).</em></p>
+    <div class="tri-reserve">
+      <span class="tri-chip" data-bac="A">Génératrice à manivelle</span>
+      <span class="tri-chip" data-bac="B">Radiateur électrique</span>
+      <span class="tri-chip" data-bac="A">Panneau photovoltaïque</span>
+      <span class="tri-chip" data-bac="B">Moteur de la pompe</span>
+    </div>
+    <div class="grille-2">
+      <div class="tri-bac" data-bac-cible="A">
+        <h4>⚡ Bac A : Produisent de l'énergie électrique</h4>
+        <div class="tri-bac-contenu"></div>
+      </div>
+      <div class="tri-bac" data-bac-cible="B">
+        <h4>🔌 Bac B : Consomment de l'énergie électrique</h4>
+        <div class="tri-bac-contenu"></div>
+      </div>
+    </div>
+    <div class="corrige-exo"><strong>Correction attendue :</strong> Bac A (Produisent) : Génératrice à manivelle, Panneau photovoltaïque | Bac B (Consomment) : Radiateur électrique, Moteur de la pompe.</div>
+  </div>
+
+  <!-- EXERCICE 3 : QCM LIBRE (1 PT) -->
+  <div class="bloc-exo" data-exercice="qcm" data-niveau="N1" data-points="1">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 3 — L'eau stockée en hauteur</span>
+      <span class="exo-pts">Barème : 1 pt(s)</span>
+    </div>
+    <p>L'eau pompée est stockée dans une cuve placée en hauteur sur le toit. Quelle forme d'énergie cette eau possède-t-elle grâce à son altitude ?</p>
+    <div class="qcm-options">
+      <div class="qcm-option" data-correct="false">L'énergie électrique</div>
+      <div class="qcm-option" data-correct="true">L'énergie potentielle</div>
+      <div class="qcm-option" data-correct="false">L'énergie cinétique</div>
+    </div>
+    <div class="corrige-exo"><strong>Bonne réponse :</strong> L'énergie potentielle (tout objet ou liquide placé en hauteur possède une énergie potentielle liée à son altitude).</div>
+  </div>
+</section>
+
+<section class="carte">
+  <h2><span class="badge-niv n2">Niveau 2 — Compréhension</span> Expliquer les conversions d'énergie au sein des équipements</h2>
+
+  <!-- EXERCICE 1 : TEXTE À TROUS LIBRE (2 PTS) -->
+  <div class="bloc-exo" data-exercice="texte-trous" data-niveau="N2" data-points="2">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 1 — Texte à trous interactif : Pompe à eau et manivelle</span>
+      <span class="exo-pts">Barème : 2 pt(s)</span>
+    </div>
+    <p><em>Clique sur un emplacement vide (en bleu) dans le texte, puis clique sur le mot correspondant dans la banque (un intrus s'est glissé dans la liste ! Clique sur un mot déjà placé pour le retirer).</em></p>
+    
+    <div class="banque-mots">
+      <button type="button" class="mot-banque">cinétique</button>
+      <button type="button" class="mot-banque">batterie</button>
+      <button type="button" class="mot-banque">moteur</button>
+      <button type="button" class="mot-banque">génératrice</button>
+      <button type="button" class="mot-banque">thermique</button>
+    </div>
+
+    <p style="background:#fff; padding:14px; border-radius:8px; border:1px solid var(--bordure); line-height:2;">
+      Pour remonter l'eau du puits, le <span class="trou" data-rep="moteur"></span> électrique reçoit de l'électricité et la transforme en énergie <span class="trou" data-rep="cinétique"></span> de rotation. À l'inverse, lorsqu'un élève tourne la manivelle, la <span class="trou" data-rep="génératrice"></span> convertit le mouvement en électricité, qui est ensuite stockée dans une <span class="trou" data-rep="batterie"></span> pour pouvoir être utilisée la nuit.
+    </p>
+    <div class="corrige-exo"><strong>Texte attendu :</strong> ...le <em>moteur</em> électrique reçoit de l'électricité et la transforme en énergie <em>cinétique</em> de rotation... la <em>génératrice</em> convertit le mouvement en électricité, qui est ensuite stockée dans une <em>batterie</em>...</div>
+  </div>
+
+  <!-- EXERCICE 2 : BANC D'ESSAI ANIMÉ AVEC CHOIX MULTI-LIGNES (2 PTS) -->
+  <div class="bloc-exo" data-exercice="choix-multi" data-niveau="N2" data-points="2">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 2 — Banc d'essai interactif : Teste deux équipements de l'éco-cabane</span>
+      <span class="exo-pts">Barème : 2 pt(s)</span>
+    </div>
+    <p><em>Actionne chaque équipement sur le banc d'essai pour observer son mouvement en direct, puis clique sur l'explication scientifique exacte.</em></p>
+
+    <div class="grille-2">
+      <!-- Expérience A -->
+      <div class="simu-conteneur" style="background:#fff; border:1.5px solid var(--bordure); border-radius:8px; padding:14px;">
+        <h4 style="margin-top:0;">Expérience A : La génératrice à manivelle</h4>
+        <div class="simu-scene">
+          <div id="simu-a-off" class="simu-etat actif">
+            <svg viewBox="0 0 260 105" style="width:100%; height:105px;">
+              <circle cx="55" cy="48" r="24" fill="#e2e8f0" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
+              <line x1="55" y1="48" x2="36" y2="30" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="36" cy="30" r="4" fill="#1e293b"/>
+              <circle cx="55" cy="48" r="5" fill="#1e293b"/>
+              <rect x="95" y="28" width="75" height="40" rx="6" fill="#ea580c"/>
+              <text x="132" y="52" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Bobine</text>
+              <line x1="170" y1="40" x2="210" y2="40" stroke="#94a3b8" stroke-width="2.5"/>
+              <line x1="170" y1="56" x2="210" y2="56" stroke="#94a3b8" stroke-width="2.5"/>
+              <circle cx="225" cy="48" r="14" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+              <text x="130" y="96" font-size="10" fill="#64748b" text-anchor="middle">Manivelle à l'arrêt — Lampe éteinte</text>
+            </svg>
+          </div>
+          <div id="simu-a-on" class="simu-etat">
+            <svg viewBox="0 0 260 105" style="width:100%; height:105px;">
+              <circle cx="55" cy="48" r="24" fill="#dbeafe" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,3"/>
+              <g class="anim-rotor">
+                <line x1="55" y1="48" x2="55" y2="22" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="55" cy="22" r="4.5" fill="#991b1b"/>
+                <line x1="55" y1="48" x2="77" y2="62" stroke="#0284c7" stroke-width="2" stroke-dasharray="2,2"/>
+                <line x1="55" y1="48" x2="33" y2="62" stroke="#0284c7" stroke-width="2" stroke-dasharray="2,2"/>
+              </g>
+              <circle cx="55" cy="48" r="5" fill="#1e293b"/>
+              <rect x="95" y="28" width="75" height="40" rx="6" fill="#ea580c"/>
+              <text x="132" y="52" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Bobine</text>
+              <line x1="170" y1="40" x2="210" y2="40" stroke="#dc2626" stroke-width="2.5" class="anim-courant"/>
+              <line x1="170" y1="56" x2="210" y2="56" stroke="#2563eb" stroke-width="2.5" class="anim-courant"/>
+              <circle cx="225" cy="48" r="20" fill="#fef08a" class="anim-halo"/>
+              <circle cx="225" cy="48" r="13" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+              <text x="55" y="96" font-size="10" font-weight="bold" fill="#0284c7" text-anchor="middle">Rotation continue</text>
+              <text x="210" y="96" font-size="10" font-weight="bold" fill="#b45309" text-anchor="middle">Lampe allumée</text>
+            </svg>
+          </div>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn" style="padding:6px 12px; font-size:0.85rem;" onclick="changerEtatSimu(this, 'simu-a-on')">🔄 Tourner la manivelle</button>
+            <button type="button" class="btn btn-secondaire" style="padding:6px 12px; font-size:0.85rem;" onclick="changerEtatSimu(this, 'simu-a-off')">⏹️ Arrêter</button>
+          </div>
+        </div>
+        <div class="choix-groupe">
+          <div class="choix-carte" data-correct="false">La chaleur de la main est transformée directement en lumière</div>
+          <div class="choix-carte" data-correct="true">L'énergie cinétique de rotation est convertie en énergie électrique</div>
+          <div class="choix-carte" data-correct="false">L'énergie électrique est transformée en mouvement de rotation</div>
+        </div>
+      </div>
+
+      <!-- Expérience B -->
+      <div class="simu-conteneur" style="background:#fff; border:1.5px solid var(--bordure); border-radius:8px; padding:14px;">
+        <h4 style="margin-top:0;">Expérience B : Le vérin électrique du toit</h4>
+        <div class="simu-scene">
+          <div id="simu-b-off" class="simu-etat actif">
+            <svg viewBox="0 0 260 105" style="width:100%; height:105px;">
+              <rect x="85" y="34" width="35" height="10" fill="#cbd5e1" stroke="#475569"/>
+              <circle cx="80" cy="39" r="7" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+              <rect x="120" y="26" width="110" height="26" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+              <text x="175" y="43" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Corps du vérin</text>
+              <rect x="145" y="52" width="75" height="22" rx="4" fill="#1e293b"/>
+              <text x="182" y="67" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Moteur</text>
+              <text x="130" y="96" font-size="10" fill="#64748b" text-anchor="middle">Vérin non alimenté — Tige immobile</text>
+            </svg>
+          </div>
+          <div id="simu-b-on" class="simu-etat">
+            <svg viewBox="0 0 260 105" style="width:100%; height:105px;">
+              <line x1="20" y1="14" x2="95" y2="14" stroke="#dc2626" stroke-width="2.5"/>
+              <polygon points="20,14 28,10 28,18" fill="#dc2626"/>
+              <polygon points="95,14 87,10 87,18" fill="#dc2626"/>
+              <text x="58" y="9" font-size="9.5" font-weight="bold" fill="#dc2626" text-anchor="middle">Translation rectiligne</text>
+              <g class="anim-verin-tige">
+                <rect x="70" y="34" width="60" height="10" fill="#cbd5e1" stroke="#475569"/>
+                <circle cx="65" cy="39" r="7" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+              </g>
+              <rect x="120" y="26" width="110" height="26" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+              <text x="175" y="43" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Corps du vérin</text>
+              <rect x="145" y="52" width="75" height="22" rx="4" fill="#1e293b"/>
+              <text x="182" y="67" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">Moteur</text>
+              <path d="M 220 63 Q 245 63 245 84" fill="none" stroke="#dc2626" stroke-width="2.5" class="anim-courant"/>
+              <text x="185" y="96" font-size="10" font-weight="bold" fill="#dc2626" text-anchor="middle">Énergie électrique (+ / -)</text>
+            </svg>
+          </div>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn" style="padding:6px 12px; font-size:0.85rem;" onclick="changerEtatSimu(this, 'simu-b-on')">⚡ Alimenter (+ / -)</button>
+            <button type="button" class="btn btn-secondaire" style="padding:6px 12px; font-size:0.85rem;" onclick="changerEtatSimu(this, 'simu-b-off')">⏹️ Couper</button>
+          </div>
+        </div>
+        <div class="choix-groupe">
+          <div class="choix-carte" data-correct="false">L'énergie lumineuse est convertie en mouvement de rotation continue</div>
+          <div class="choix-carte" data-correct="true">L'énergie électrique est convertie en mouvement rectiligne (translation)</div>
+          <div class="choix-carte" data-correct="false">L'énergie thermique est convertie en énergie potentielle</div>
+        </div>
+      </div>
+    </div>
+    <div class="corrige-exo"><strong>Correction attendue :</strong> Expérience A : énergie cinétique de rotation ➔ énergie électrique | Expérience B : énergie électrique ➔ mouvement rectiligne (translation).</div>
+  </div>
+
+  <!-- EXERCICE 3 : QCM LIBRE (1 PT) -->
+  <div class="bloc-exo" data-exercice="qcm" data-niveau="N2" data-points="1">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 3 — Stockage et alimentation nocturne</span>
+      <span class="exo-pts">Barème : 1 pt(s)</span>
+    </div>
+    <p>Pourquoi le panneau solaire photovoltaïque doit-il être relié à une batterie et non directement aux lampes de nuit ?</p>
+    <div class="qcm-options">
+      <div class="qcm-option" data-correct="false">Car les lampes ont besoin d'énergie cinétique pour s'allumer correctement la nuit</div>
+      <div class="qcm-option" data-correct="false">Car la batterie transforme l'énergie thermique du soleil en énergie électrique</div>
+      <div class="qcm-option" data-correct="true">Car l'énergie lumineuse du soleil n'est disponible que le jour pour créer de l'électricité</div>
+    </div>
+    <div class="corrige-exo"><strong>Bonne réponse :</strong> Car l'énergie lumineuse du soleil n'est disponible que le jour pour créer de l'électricité (il faut donc la stocker dans une batterie pendant la journée).</div>
+  </div>
+</section>
+
+<section class="carte">
+  <h2><span class="badge-niv n3">Niveau 3 — Application</span> Compléter et ordonner des chaînes de conversion d'énergie</h2>
+
+  <!-- EXERCICE 1 : REMETTRE DANS L'ORDRE (2 PTS) -->
+  <div class="bloc-exo" data-exercice="ordre" data-niveau="N3" data-points="2">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 1 — Chaîne complète : Du vent jusqu'à l'eau stockée sur le toit</span>
+      <span class="exo-pts">Barème : 2 pt(s)</span>
+    </div>
+    <p><em>Utilise les flèches ▲ et ▼ pour replacer dans l'ordre chronologique les 5 actions permettant de remplir la cuve d'eau grâce au vent :</em></p>
+    <ul class="ordre-liste">
+      <li class="ordre-item" data-ordre="3">L'électricité produite est stockée dans la batterie de la cabane.</li>
+      <li class="ordre-item" data-ordre="1">Le vent (énergie cinétique) fait tourner les pales de l'éolienne.</li>
+      <li class="ordre-item" data-ordre="5">L'eau monte dans la cuve sur le toit et acquiert de l'énergie potentielle.</li>
+      <li class="ordre-item" data-ordre="2">La génératrice de l'éolienne convertit la rotation en énergie électrique.</li>
+      <li class="ordre-item" data-ordre="4">Le moteur de la pompe reçoit l'électricité et tourne (énergie cinétique).</li>
+    </ul>
+    <div class="corrige-exo"><strong>Ordre exact :</strong> 1. Vent / rotation des pales (cinétique) ➔ 2. Génératrice (électrique) ➔ 3. Stockage batterie ➔ 4. Moteur de pompe (cinétique) ➔ 5. Eau en hauteur (potentielle).</div>
+  </div>
+
+  <!-- EXERCICE 2 : CONSTRUIRE LES CHAÎNES D'ÉNERGIE PAR CLIC (2 PTS) -->
+  <div class="bloc-exo" data-exercice="chaine-energie" data-niveau="N3" data-points="2">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 2 — Construire deux chaînes de conversion d'énergie</span>
+      <span class="exo-pts">Barème : 2 pt(s)</span>
+    </div>
+    <p><em>Clique sur un bloc vide <strong>[ ? ]</strong> dans un schéma (il devient jaune), puis clique sur l'énergie correspondante dans la liste ci-dessous (clique sur un bloc déjà rempli pour le vider) :</em></p>
+
+    <div class="banque-energies">
+      <button type="button" class="energie-pill" data-energie="Énergie lumineuse">☀️ Énergie lumineuse</button>
+      <button type="button" class="energie-pill" data-energie="Énergie électrique">⚡ Énergie électrique</button>
+      <button type="button" class="energie-pill" data-energie="Énergie thermique">🔥 Énergie thermique</button>
+      <button type="button" class="energie-pill" data-energie="Énergie cinétique">🔄 Énergie cinétique</button>
+      <button type="button" class="energie-pill" data-energie="Énergie potentielle">💧 Énergie potentielle</button>
+    </div>
+
+    <div class="grille-2">
+      <!-- Chaîne A -->
+      <div style="background:#fff; border:1.5px solid var(--bordure); border-radius:8px; padding:12px;">
+        <h4 style="margin-top:0; margin-bottom:8px;">Chaîne A : Le panneau photovoltaïque</h4>
+        <div class="chaine-schema">
+          <div class="chaine-slot" data-rep="Énergie lumineuse"></div>
+          <span class="chaine-fleche">➔</span>
+          <div class="chaine-conv">Panneau<br>photovoltaïque</div>
+          <span class="chaine-fleche">➔</span>
+          <div class="chaine-slot" data-rep="Énergie électrique"></div>
+        </div>
+      </div>
+
+      <!-- Chaîne B -->
+      <div style="background:#fff; border:1.5px solid var(--bordure); border-radius:8px; padding:12px;">
+        <h4 style="margin-top:0; margin-bottom:8px;">Chaîne B : Le radiateur d'appoint</h4>
+        <div class="chaine-schema">
+          <div class="chaine-slot" data-rep="Énergie électrique"></div>
+          <span class="chaine-fleche">➔</span>
+          <div class="chaine-conv" style="background:#b91c1c;">Radiateur<br>électrique</div>
+          <span class="chaine-fleche">➔</span>
+          <div class="chaine-slot" data-rep="Énergie thermique"></div>
+        </div>
+      </div>
+    </div>
+    <div class="corrige-exo"><strong>Correction attendue :</strong> Panneau photovoltaïque : <em>Énergie lumineuse</em> ➔ <em>Énergie électrique</em> | Radiateur électrique : <em>Énergie électrique</em> ➔ <em>Énergie thermique</em>.</div>
+  </div>
+
+  <!-- EXERCICE 3 : TEXTE À TROUS (1 PT) -->
+  <div class="bloc-exo" data-exercice="texte-trous" data-niveau="N3" data-points="1">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 3 — Ouverture automatisée du panneau d'aération sur le toit</span>
+      <span class="exo-pts">Barème : 1 pt(s)</span>
+    </div>
+    <p><em>Complète l'explication technique du système d'aération en cliquant sur chaque emplacement vide puis sur le mot adapté (attention à l'intrus) :</em></p>
+    
+    <div class="banque-mots">
+      <button type="button" class="mot-banque">vérin</button>
+      <button type="button" class="mot-banque">électrique</button>
+      <button type="button" class="mot-banque">translation</button>
+      <button type="button" class="mot-banque">batterie</button>
+      <button type="button" class="mot-banque">lumineuse</button>
+    </div>
+
+    <p style="background:#fff; padding:12px; border-radius:8px; border:1px solid var(--bordure); line-height:1.9;">
+      Lorsque la température monte dans l'éco-cabane, la <span class="trou" data-rep="batterie"></span> fournit de l'énergie <span class="trou" data-rep="électrique"></span> au <span class="trou" data-rep="vérin"></span> fixé sous le toit. Celui-ci pousse le panneau d'aération grâce à un mouvement rectiligne de <span class="trou" data-rep="translation"></span>.
+    </p>
+    <div class="corrige-exo"><strong>Texte attendu :</strong> ...la <em>batterie</em> fournit de l'énergie <em>électrique</em> au <em>vérin</em> fixé sous le toit. Celui-ci pousse le panneau d'aération grâce à un mouvement rectiligne de <em>translation</em>.</div>
+  </div>
+</section>
+
+<section class="carte">
+  <h2><span class="badge-niv n4">Niveau 4 — Analyse</span> Analyser le système complet et justifier les choix techniques</h2>
+
+  <div class="encadre">
+    <strong>Extrait du cahier des charges de l'éco-cabane :</strong>
+    <ul style="margin:6px 0 0; padding-left:20px;">
+      <li><strong>FC1 (Environnement) :</strong> Fonctionner en autonomie totale sans raccordement au réseau électrique.</li>
+      <li><strong>FC2 (Faune sauvage) :</strong> Éclairer et chauffer la cabane sans bruit ni fumée pour ne pas effrayer les animaux de la forêt.</li>
+      <li><strong>FC3 (Continuité) :</strong> Assurer l'alimentation électrique de jour comme de nuit, même lorsque le vent tombe ou que le ciel est nuageux.</li>
+      <li><strong>FC4 (Ergonomie) :</strong> Ouvrir facilement le lourd panneau d'aération situé à 2,50 m de hauteur.</li>
+    </ul>
+  </div>
+
+  <!-- EXERCICE 1 : ASSOCIATION ANALYTIQUE (3 PTS) -->
+  <div class="bloc-exo" data-exercice="association" data-niveau="N4" data-points="3">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 1 — Justifier les choix techniques face au cahier des charges</span>
+      <span class="exo-pts">Barème : 3 pt(s)</span>
+    </div>
+    <p><em>Relie chaque contrainte du cahier des charges (à gauche) à la solution technique et à la justification énergétique correspondante (à droite) :</em></p>
+    <div class="assoc-grille">
+      <div class="assoc-col">
+        <button type="button" class="assoc-item" data-paire="1">🌙 Éclairer la cabane sans bruit ni fumée la nuit (FC2)</button>
+        <button type="button" class="assoc-item" data-paire="2">☁️ Produire de l'électricité malgré une météo variable (FC1)</button>
+        <button type="button" class="assoc-item" data-paire="3">🪟 Ouvrir sans effort le panneau lourd en hauteur (FC4)</button>
+        <button type="button" class="assoc-item" data-paire="4">💧 Disposer d'eau au robinet même sans électricité instantanée</button>
+      </div>
+      <div class="assoc-col">
+        <button type="button" class="assoc-item" data-paire="3">Un vérin électrique qui convertit l'électricité en poussée rectiligne (translation).</button>
+        <button type="button" class="assoc-item" data-paire="1">Des lampes LED alimentées par batterie (énergie électrique ➔ énergie lumineuse).</button>
+        <button type="button" class="assoc-item" data-paire="4">Une cuve placée en hauteur stockant l'eau sous forme d'énergie potentielle.</button>
+        <button type="button" class="assoc-item" data-paire="2">Associer panneau photovoltaïque (lumière ➔ élec.) et éolienne (cinétique ➔ élec.).</button>
+      </div>
+    </div>
+    <div class="corrige-exo"><strong>Correction attendue :</strong> Éclairer sans bruit ➔ Lampes LED (élec. ➔ lumineuse) | Météo variable ➔ Panneau solaire + éolienne | Panneau lourd ➔ Vérin électrique (translation) | Réserve d'eau ➔ Cuve en hauteur (énergie potentielle).</div>
+  </div>
+
+  <!-- EXERCICE 2 : ANALYSE CRITIQUE RÉDIGÉE (2 PTS - ÉVALUATION IA) -->
+  <div class="bloc-exo" data-exercice="redaction-ia" data-niveau="N4" data-points="2" data-min-chars="80"
+       data-mots="batterie,stocker,soleil / vent,nuit,électrique"
+       data-consigne-ia="L'élève doit expliquer pourquoi brancher directement les lampes et le radiateur sur le panneau solaire et l'éolienne sans batterie ne fonctionne pas : 1) le soleil et le vent sont des sources d'énergie intermittentes (pas de soleil la nuit, parfois pas de vent) ; 2) il faut donc une batterie pour stocker l'énergie électrique produite en journée et alimenter les appareils la nuit ou sans vent.">
+    <div class="exo-entete">
+      <span class="exo-titre">Exercice 2 — Analyse critique : Peut-on supprimer la batterie pour faire des économies ?</span>
+      <span class="exo-pts">Barème : 2 pt(s)</span>
+    </div>
+    <p>Un élève du club nature propose : <em>« Pour simplifier le câblage, supprimons la batterie et branchons directement les lampes et le radiateur sur le panneau solaire et l'éolienne ! »</em></p>
+    <p>Rédige une réponse argumentée pour lui expliquer pourquoi ce montage ne peut pas répondre aux besoins de l'éco-cabane :</p>
+    <div class="mots-cles-liste"></div>
+    <textarea class="zone-texte" placeholder="Cette proposition ne fonctionne pas car..."></textarea>
+    <div class="print-texte-eleve"></div>
+    <div class="texte-meta">
+      <span class="compteur-chars">0 / 80 caractères min.</span>
+    </div>
+    <div class="retour-ia"></div>
+    <div class="corrige-exo"><strong>Éléments attendus :</strong> Le soleil et le vent sont des énergies intermittentes (il n'y a pas de soleil la nuit et le vent peut s'arrêter). Sans batterie pour stocker l'énergie électrique produite le jour, les lampes et le radiateur ne pourraient pas fonctionner la nuit.</div>
+  </div>
+</section>
+
+<section class="carte bordure-verte" id="section-synthese">
+  <h2>Ma synthèse de la séance</h2>
+
+  <!-- Fiches de structuration des connaissances (remplace les # par tes liens PDF/Drive) -->
+  <div class="ressources-box">
+    <h3>Leçon à apprendre — Fiches de structuration des connaissances</h3>
+    <p style="margin:0; font-size:0.92rem;">Les deux documents ci-dessous constituent <strong>la leçon officielle à apprendre</strong> pour la prochaine séance et pour l'évaluation. Ouvre-les et enregistre-les dans ton dossier de travail <code>Séquence 5 Séance 1</code> avant de rédiger ta synthèse :</p>
+    <div class="liste-liens-boutons">
+      <a href="https://podeduc.apps.education.fr/video/113181-sfc1a-les-differentes-formes-denergie-electrique-cinetique-potentielle-thermique-lumineuse" target="_blank" class="btn-ressource">📄 Fiche de structuration 1 : Les formes d'énergie (Leçon à apprendre)</a>
+      <a href="https://nuage01.apps.education.fr/public.php/dav/files/65rrFLQiPnkTf6n/?accept=zip" target="_blank" class="btn-ressource">📄 Fiche de structuration 2 : Les conversions d'énergie (Leçon à apprendre)</a>
+    </div>
+  </div>
+
+  <!-- Synthèse rédigée par l'élève (2 pts) -->
+  <div class="bloc-exo" data-exercice="redaction-ia" data-niveau="OUV" data-points="2" data-min-chars="80"
+       data-mots="électrique,cinétique,potentielle,thermique,lumineuse,convertir / permet de,moteur / vérin,lampe / radiateur,génératrice / panneau,batterie"
+       data-consigne-ia="L'élève rédige sa synthèse de séance : il doit citer plusieurs formes d'énergie (électrique, cinétique, potentielle, thermique, lumineuse), donner des exemples concrets de convertisseurs vus en séance (moteur, vérin, lampe, radiateur, génératrice, panneau photovoltaïque) avec leur transformation, et expliquer le rôle de stockage de la batterie.">
+    <div class="exo-entete">
+      <span class="exo-titre">Qu'avez-vous retenu de cette séance ?</span>
+      <span class="exo-pts">Barème : 2 pt(s)</span>
+    </div>
+    <p><em>Rédige des phrases construites ayant du sens (ex. : « Un moteur électrique permet de... ») en citant les formes d'énergie étudiées, des exemples de convertisseurs et le rôle de la batterie.</em></p>
+    <div class="mots-cles-liste"></div>
+    <textarea class="zone-texte" placeholder="Rédige ton bilan personnel avec des phrases complètes (minimum 80 caractères)..."></textarea>
+    <div class="print-texte-eleve"></div>
+    <div class="texte-meta">
+      <span class="compteur-chars">0 / 80 caractères min.</span>
+    </div>
+    <div class="retour-ia"></div>
+  </div>
+
+  <!-- Rappel Pronote / .zip -->
+  <div class="encadre" id="rappel-rendu-pronote">
+    <strong>Rappel — Comment rendre ton travail une fois terminé ?</strong>
+    <ol style="margin:6px 0 0; padding-left:20px; line-height:1.6;">
+      <li>Clique sur <strong>« Valider ma copie et générer mon bilan PDF »</strong> ci-dessous pour afficher ta note globale, ton niveau de maîtrise de la compétence et les corrections.</li>
+      <li>Enregistre le fichier PDF généré dans ton dossier <code>Séquence 5 Séance 1</code>.</li>
+      <li>Si le PDF dépasse <strong>5 Mo</strong> (limite maximale sur Pronote), compresse-le en <code>.zip</code> (clic droit > <em>7-Zip</em> sur PC, ou appui long > <em>Compresser</em> dans <em>Fichiers</em> sur iPad).</li>
+      <li>Dépose ton fichier (<code>.pdf</code> ou <code>.zip</code>) dans le cahier de textes <strong>Pronote</strong> en Technologie.</li>
+    </ol>
+  </div>
+
+  <!-- Tableau récapitulatif corrigé révélé après validation -->
+  <div id="synthese-corrige-officiel" style="display:none; margin-top:14px;">
+    <h3 style="margin:0 0 8px; color:var(--primaire-fonce); font-size:1.05rem;">📌 Tableau récapitulatif officiel (Corrigé)</h3>
+    <table style="width:100%; border-collapse:collapse; background:#fff; font-size:0.88rem;">
+      <thead>
+        <tr style="background:var(--secondaire); color:#fff; text-align:left;">
+          <th style="padding:7px 10px; border:1px solid var(--bordure);">Fonction technique</th>
+          <th style="padding:7px 10px; border:1px solid var(--bordure);">Convertisseur</th>
+          <th style="padding:7px 10px; border:1px solid var(--bordure);">Énergie d'entrée</th>
+          <th style="padding:7px 10px; border:1px solid var(--bordure);">Énergie utile de sortie</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Éclairer</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);"><strong>Lampe (LED)</strong></td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie électrique</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie lumineuse</td>
+        </tr>
+        <tr style="background:#f8fafc;">
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Chauffer</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);"><strong>Radiateur électrique</strong></td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie électrique</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie thermique</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Mettre en rotation</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);"><strong>Moteur électrique</strong></td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie électrique</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie cinétique (rotation)</td>
+        </tr>
+        <tr style="background:#f8fafc;">
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Pousser en ligne droite</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);"><strong>Vérin électrique</strong></td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie électrique</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie cinétique (translation)</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Produire élec. (mouvement)</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);"><strong>Génératrice</strong></td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie cinétique (rotation)</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie électrique</td>
+        </tr>
+        <tr style="background:#f8fafc;">
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Produire élec. (soleil)</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);"><strong>Panneau photovoltaïque</strong></td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie lumineuse</td>
+          <td style="padding:6px 10px; border:1px solid var(--bordure);">Énergie électrique</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+    <section class="carte bordure-verte" id="section-bilan">
+      <h2>Bilan corrigé de l'activité et export PDF</h2>
+      <p id="bilan-consigne">Clique sur le bouton ci-dessous lorsque tu as terminé toute l'activité : tes exercices, tes questions rédigées et ton orthographe seront corrigés, et ton bilan PDF sera prêt à enregistrer pour Pronote.</p>
+      
+      <div id="bilan-resultat-complet">
+        <div class="bilan-entete-row">
+          <div>
+            <div style="font-size:1.15rem; font-weight:800; color:var(--secondaire);">Bilan corrigé de l'activité</div>
+            <div id="bilan-eleve-identite" style="font-size:0.94rem; color:var(--texte-doux); font-weight:600;"></div>
+          </div>
+          <div class="note-badge-grand" id="note-sur-20">- / 20</div>
+        </div>
+
+        <!-- Évaluation progressive de la compétence (Rouge / Jaune / Vert / Vert foncé) -->
+        <div class="comp-eval-box" id="comp-eval-box">
+          <div style="font-weight:700; font-size:0.95rem;">Évaluation de la compétence SFC1 / SFC11 (Associer des solutions techniques à des fonctions techniques) :</div>
+          <div class="comp-statut-pill" id="comp-statut-pill">En attente</div>
+
+          <div class="comp-paliers-row">
+            <div class="palier-pill" id="palier-N1">N1 : Connaissance (0/5)</div>
+            <div class="palier-pill" id="palier-N2">N2 : Compréhension (0/5)</div>
+            <div class="palier-pill" id="palier-N3">N3 : Application (0/5)</div>
+            <div class="palier-pill" id="palier-N4">N4 : Analyse (0/5)</div>
+          </div>
+
+          <div id="comp-explication" style="font-size:0.9rem; line-height:1.45;"></div>
+        </div>
+
+        <!-- Grille détaillée à 7 cases -->
+        <div class="bilan-7-cases">
+          <div class="bilan-mini-carte">
+            <span class="bilan-mini-titre">Niveau 1</span>
+            <span class="bilan-mini-score" id="bilan-N1">-</span>
+            <span class="tag-statut" id="tag-N1">-</span>
+          </div>
+          <div class="bilan-mini-carte">
+            <span class="bilan-mini-titre">Niveau 2</span>
+            <span class="bilan-mini-score" id="bilan-N2">-</span>
+            <span class="tag-statut" id="tag-N2">-</span>
+          </div>
+          <div class="bilan-mini-carte">
+            <span class="bilan-mini-titre">Niveau 3</span>
+            <span class="bilan-mini-score" id="bilan-N3">-</span>
+            <span class="tag-statut" id="tag-N3">-</span>
+          </div>
+          <div class="bilan-mini-carte">
+            <span class="bilan-mini-titre">Niveau 4</span>
+            <span class="bilan-mini-score" id="bilan-N4">-</span>
+            <span class="tag-statut" id="tag-N4">-</span>
+          </div>
+          <div class="bilan-mini-carte">
+            <span class="bilan-mini-titre">Questions ouvertes</span>
+            <span class="bilan-mini-score" id="bilan-OUV">-</span>
+            <span class="bilan-mini-titre">Démarche & Synthèse</span>
+          </div>
+          <div class="bilan-mini-carte">
+            <span class="bilan-mini-titre">Orthographe / Gram.</span>
+            <span class="bilan-mini-score" id="bilan-ORTHO">-</span>
+            <span class="bilan-mini-titre">Qualité rédaction</span>
+          </div>
+          <div class="bilan-mini-carte total-carte">
+            <span class="bilan-mini-titre">Total brut</span>
+            <span class="bilan-mini-score" id="total-brut">-</span>
+            <span class="bilan-mini-titre">Converti sur /20</span>
+          </div>
+        </div>
+
+        <!-- Retour Orthographe et Grammaire (/ 2 pts) -->
+        <div class="encadre-ortho" id="encadre-ortho"></div>
+
+        <!-- Appréciation du professeur sur la séance (IA) -->
+        <div class="bilan-appreciation-ia" id="bilan-appreciation-ia"></div>
+      </div>
+
+      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:14px;">
+        <button type="button" id="btn-valider-bilan" class="btn btn-succes" onclick="genererBilanPDF()">📄 Valider ma copie et générer mon bilan PDF</button>
+        <span id="statut-validation" style="font-weight:600; color:var(--primaire);"></span>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const CONFIG_ACTIVITE = Object.assign({
+      idActivite: "Techno_Activite_Defaut",
+      urlRelaisIA: "https://script.google.com/macros/s/AKfycbypq8bgjX1nAwGTIYtI2cfEYrUYKiO0oNR03iA3oAEVYk1HZx_QUGRNmGZcpvXG0J5azw/exec",
+      classes: ["5A", "5B", "5C"]
+    }, window.CONFIG_SEANCE || {});
+
+    const STORAGE_KEY = "TECHNO_ACT_" + CONFIG_ACTIVITE.idActivite;
+    let copieValidee = false;
+    const scoresExos = {};
+
+    function arrondirNote(val) {
+      return Math.round(val * 100) / 100;
+    }
+
+    function extraireTexteIA(verdict, defaut) {
+      if (!verdict || typeof verdict !== "object") return defaut;
+      return verdict.commentaire || verdict.explication || verdict.retour || verdict.feedback || defaut;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const selClasse = document.getElementById("eleve-classe");
+      CONFIG_ACTIVITE.classes.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c; opt.textContent = c;
+        selClasse.appendChild(opt);
+      });
+
+      document.querySelectorAll("[data-exercice]").forEach((bloc, idx) => {
+        if (!bloc.id) bloc.id = "exo-" + idx;
+        const type = bloc.dataset.exercice;
+        const niveau = bloc.dataset.niveau || "N1";
+        const maxPts = parseFloat(bloc.dataset.points || "1");
+        scoresExos[bloc.id] = {
+          niveau,
+          pts: 0,
+          max: maxPts,
+          fait: false,
+          titre: bloc.querySelector(".exo-titre")?.textContent || type
+        };
+
+        if (type === "redaction-ia") initRedactionIA(bloc);
+        if (type === "association") initAssociation(bloc);
+        if (type === "tri-bacs") initTriBacs(bloc);
+        if (type === "texte-trous") initTexteTrous(bloc);
+        if (type === "chaine-energie") initChaineEnergie(bloc);
+        if (type === "ordre") initOrdre(bloc);
+        if (type === "qcm") initQCM(bloc);
+        if (type === "choix-multi") initChoixMulti(bloc);
+      });
+
+      chargerEtat();
+      actualiserProgression();
+    });
+
+    function actualiserProgression() {
+      if (copieValidee) return;
+      const liste = Object.values(scoresExos);
+      const faits = liste.filter(s => s.fait).length;
+      const elFaits = document.getElementById("prog-faits");
+      const elTotal = document.getElementById("prog-total");
+      if (elFaits) elFaits.textContent = faits;
+      if (elTotal) elTotal.textContent = liste.length;
+    }
+
+    function afficherHUDNotes(note20) {
+      const totaux = { N1: [0,0], N2: [0,0], N3: [0,0], N4: [0,0] };
+      Object.values(scoresExos).forEach(s => {
+        if (totaux[s.niveau]) { totaux[s.niveau][0] += s.pts; totaux[s.niveau][1] += s.max; }
+      });
+      let pillsHTML = "";
+      ["N1", "N2", "N3", "N4"].forEach(n => {
+        if (totaux[n][1] > 0) {
+          pillsHTML += `<span class="hud-pill">${n} : ${arrondirNote(totaux[n][0])}/${totaux[n][1]}</span>`;
+        }
+      });
+      pillsHTML += `<span class="hud-pill total">Note finale : ${note20.toFixed(1).replace('.', ',')} / 20</span>`;
+      document.getElementById("hud-contenu").innerHTML = pillsHTML;
+    }
+
+    /* 1. Rédaction IA */
+    function initRedactionIA(bloc) {
+      const mots = (bloc.dataset.mots || "").split(",").filter(Boolean);
+      const minChars = parseInt(bloc.dataset.minChars || "80", 10);
+      const listeDiv = bloc.querySelector(".mots-cles-liste");
+      const textarea = bloc.querySelector("textarea");
+      const printDiv = bloc.querySelector(".print-texte-eleve");
+      const metaDiv = bloc.querySelector(".texte-meta");
+      const compteur = bloc.querySelector(".compteur-chars");
+
+      mots.forEach(m => {
+        const span = document.createElement("span");
+        span.className = "mot-pill";
+        span.textContent = m;
+        span.dataset.variantes = m.toLowerCase();
+        listeDiv.appendChild(span);
+      });
+
+      textarea.addEventListener("input", () => {
+        const val = textarea.value;
+        const txt = val.toLowerCase();
+        const len = val.trim().length;
+        if (printDiv) printDiv.textContent = val || "(Aucune réponse rédigée)";
+        compteur.textContent = `${len} / ${minChars} caractères min.`;
+        if (metaDiv) metaDiv.classList.toggle("ok", len >= minChars);
+
+        if (len >= minChars) {
+          textarea.style.borderColor = "var(--succes)";
+          textarea.style.boxShadow = "none";
+        } else {
+          textarea.style.borderColor = "";
+          textarea.style.boxShadow = "";
+        }
+
+        scoresExos[bloc.id].fait = len >= minChars;
+        listeDiv.querySelectorAll(".mot-pill").forEach(pill => {
+          const variantes = pill.dataset.variantes.split("/").map(v => v.trim());
+          pill.classList.toggle("trouve", variantes.some(v => txt.includes(v)));
+        });
+        actualiserProgression();
+        sauvegarderEtat();
+      });
+    }
+
+    function appelJSONP(urlBase, params) {
+      return new Promise((resolve, reject) => {
+        const cbName = "cbGemini_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const query = Object.keys(params)
+          .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(params[k]))
+          .join("&");
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          reject(new Error("Délai dépassé"));
+        }, 25000);
+
+        window[cbName] = (data) => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          reject(new Error("Connexion impossible au script"));
+        };
+
+        script.src = `${urlBase}?callback=${cbName}&${query}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function evaluerQuestionSilencieuse(bloc) {
+      const textarea = bloc.querySelector("textarea");
+      const printDiv = bloc.querySelector(".print-texte-eleve");
+      const retourDiv = bloc.querySelector(".retour-ia");
+      const badge = bloc.querySelector(".exo-pts");
+      const corrige = bloc.querySelector(".corrige-exo");
+      const reponseEleve = textarea.value.trim();
+      const maxPts = scoresExos[bloc.id].max;
+
+      textarea.readOnly = true;
+      textarea.style.background = "#f1f5f9";
+      textarea.style.borderColor = "";
+      textarea.style.boxShadow = "none";
+      if (printDiv) printDiv.textContent = reponseEleve || "(Aucune réponse rédigée)";
+      retourDiv.classList.add("visible");
+      if (corrige) corrige.classList.add("visible");
+
+      const majBadge = (pts) => {
+        scoresExos[bloc.id].pts = pts;
+        badge.textContent = `${pts} / ${maxPts} pt(s)`;
+        badge.classList.toggle("valide", pts >= maxPts * 0.6);
+        badge.classList.toggle("echoue", pts < maxPts * 0.6);
+      };
+
+      const urlRelais = (CONFIG_ACTIVITE.urlRelaisIA || "").trim();
+      const consigneIA = bloc.dataset.consigneIa || "Vérifie que la réponse est scientifiquement juste.";
+
+      for (let essai = 1; essai <= 3; essai++) {
+        try {
+          const verdict = await appelJSONP(urlRelais, {
+            reponseEleve: reponseEleve,
+            consigneIA: consigneIA,
+            maxPts: maxPts
+          });
+          if (verdict.erreur) throw new Error(verdict.erreur);
+
+          const noteFinale = Math.max(0, Math.min(maxPts, parseFloat(verdict.note) || 0));
+          const msg = extraireTexteIA(verdict, "Réponse enregistrée.");
+          majBadge(noteFinale);
+          retourDiv.innerHTML = `<strong>Évaluation du sens (${noteFinale}/${maxPts} pt) :</strong> ${msg}`;
+          return;
+        } catch (err) {
+          if (essai < 3) {
+            await new Promise(r => setTimeout(r, 1500));
+          } else {
+            badge.textContent = `À relire / ${maxPts} pt(s)`;
+            retourDiv.innerHTML = `<strong>Évaluation différée :</strong> Ta réponse a bien été enregistrée pour relecture par le professeur.`;
+          }
+        }
+      }
+    }
+
+    async function evaluerOrthographeGlobale(blocsIA) {
+      const tousLesTextes = blocsIA
+        .map((b, i) => `Réponse ${i + 1} : "${b.querySelector("textarea").value.trim()}"`)
+        .join("\n");
+
+      const consigneOrtho =
+        "ORTHOGRAPHE ET GRAMMAIRE GLOBALES : Analyse l'ensemble des réponses rédigées par cet élève de 5ème. Attribue une note sur 2 points (par pas de 0,5 pt : 2, 1.5, 1, 0.5 ou 0). Retire des points UNIQUEMENT s'il y a beaucoup trop de fautes d'orthographe, de grammaire, de majuscules ou de ponctuation sur l'ensemble du travail. Indique en 2 phrases maximum les principales fautes à corriger dans la clé commentaire.";
+
+      try {
+        const verdict = await appelJSONP((CONFIG_ACTIVITE.urlRelaisIA || "").trim(), {
+          reponseEleve: tousLesTextes,
+          consigneIA: consigneOrtho,
+          maxPts: 2
+        });
+        if (verdict.erreur) throw new Error(verdict.erreur);
+        const note = Math.max(0, Math.min(2, parseFloat(verdict.note) || 0));
+        const defautMsg = note >= 1.5
+          ? "Expression écrite globalement correcte et compréhensible."
+          : "Attention à l'orthographe, aux accords et à la ponctuation sur l'ensemble de tes réponses.";
+        return {
+          note: note,
+          commentaire: extraireTexteIA(verdict, defautMsg)
+        };
+      } catch (err) {
+        return {
+          note: 2,
+          commentaire: "Orthographe enregistrée pour vérification par le professeur."
+        };
+      }
+    }
+
+    async function genererAppreciationGeneraleIA(prenom, note20, totaux, noteOrtho, statutCompetence) {
+      const boxApp = document.getElementById("bilan-appreciation-ia");
+      if (!boxApp) return;
+      boxApp.innerHTML = `<strong>Appréciation du professeur sur la séance :</strong> <em>Rédaction en cours...</em>`;
+
+      const niveauxValides = ["N1", "N2", "N3", "N4"].filter(n => totaux[n][0] >= 3);
+      const nbQuestionsZero = Object.values(scoresExos).filter(s => s.pts === 0).length;
+
+      let regleTon = "";
+      if (note20 < 8) {
+        regleTon = "La note sur cette séance est très faible (< 8/20). Interdiction absolue de féliciter l'élève ou de parler de 'sérieux' ou 'd'implication'. Adopte un ton ferme, lucide et objectif : constate que le travail sur cette séance est nettement insuffisant (et manque de sérieux si des réponses sont à 0), cite éventuellement un point précis réussi s'il y en a un (note >= 2), et demande de reprendre sérieusement les vidéos et fiches de cette leçon.";
+      } else if (note20 < 12) {
+        regleTon = "La note sur cette séance est fragile (entre 8 et 11,9/20). Adopte un ton nuancé : souligne les quelques acquis réels sur cette leçon sans exagérer, mais explique clairement que l'ensemble reste trop juste et indique les notions de cette séance à retravailler.";
+      } else if (note20 < 16) {
+        regleTon = "La note sur cette séance est satisfaisante (entre 12 et 15,9/20). Valorise le travail sérieux sur cette leçon et les niveaux validés, puis donne un conseil ciblé pour franchir le palier suivant.";
+      } else {
+        regleTon = "Excellente note sur cette séance (>= 16/20). Félicite chaleureusement l'élève pour sa très bonne maîtrise de cette leçon et son sérieux.";
+      }
+
+      const resume =
+        `Élève : ${prenom}. Note de cette séance : ${note20.toFixed(1)}/20. ` +
+        `Bilan compétence de la séance : ${statutCompetence}. ` +
+        `Détail : N1 (Connaissance)=${totaux.N1[0]}/5, N2 (Compréhension)=${totaux.N2[0]}/5, N3 (Application)=${totaux.N3[0]}/5, N4 (Analyse)=${totaux.N4[0]}/5, ` +
+        `Questions ouvertes=${totaux.OUV[0]}/${totaux.OUV[1]}, Orthographe/Grammaire=${noteOrtho}/2. ` +
+        `Niveaux validés (>=3/5) : ${niveauxValides.length > 0 ? niveauxValides.join(", ") : "aucun"}. ` +
+        `Nombre d'exercices/questions à 0 pt : ${nbQuestionsZero}.`;
+
+      const consigneBilan =
+        `Rédige un commentaire de bilan en 2 phrases maximum adressé à ${prenom} (tutoiement) portant UNIQUEMENT sur cette séance d'activité (interdiction absolue d'employer les mots 'trimestre', 'bulletin' ou 'année'), STRICTEMENT cohérent avec sa note de ${note20.toFixed(1)}/20 sur cette leçon. ` +
+        `CONSIGNE DE TON OBLIGATOIRE : ${regleTon} Mets 2/2 dans le JSON.`;
+
+      try {
+        const verdict = await appelJSONP((CONFIG_ACTIVITE.urlRelaisIA || "").trim(), {
+          reponseEleve: resume,
+          consigneIA: consigneBilan,
+          maxPts: 2
+        });
+        if (verdict.erreur) throw new Error(verdict.erreur);
+        const msg = extraireTexteIA(verdict, `Séance enregistrée avec ${note20.toFixed(1).replace('.', ',')}/20.`);
+        boxApp.innerHTML = `<strong>Appréciation du professeur sur la séance :</strong> ${msg}`;
+      } catch (err) {
+        const conseil = note20 < 8
+          ? "Les résultats sur cette leçon sont nettement insuffisants : reprends sérieusement les vidéos de cours et les fiches de structuration avant de refaire les exercices."
+          : note20 < 12
+          ? "Des acquis apparaissent sur cette séance mais l'ensemble reste fragile : revois les fiches de leçon pour valider les niveaux manquants."
+          : "Bon travail sur cette leçon : relis les corrections pour consolider les derniers points.";
+        boxApp.innerHTML = `<strong>Appréciation du professeur sur la séance :</strong> Note globale de ${note20.toFixed(1).replace('.', ',')}/20. ${conseil}`;
+      }
+    }
+
+    /* 2. Association libre avec couleur distincte par Paire */
+    function initAssociation(bloc) {
+      let selGauche = null;
+      const itemsG = Array.from(bloc.querySelectorAll(".assoc-col:first-child .assoc-item"));
+      const itemsD = Array.from(bloc.querySelectorAll(".assoc-col:last-child .assoc-item"));
+      const classesCouleurs = ["paire-c1", "paire-c2", "paire-c3", "paire-c4"];
+
+      function nettoyerClassesCouleur(el) {
+        classesCouleurs.forEach(c => el.classList.remove(c));
+        const b = el.querySelector(".badge-paire");
+        if (b) b.remove();
+      }
+
+      function rafraichirBadges() {
+        itemsG.forEach(nettoyerClassesCouleur);
+        itemsD.forEach(nettoyerClassesCouleur);
+        let num = 1;
+        itemsG.forEach(g => {
+          const idxD = g.dataset.associeA;
+          if (idxD !== undefined && idxD !== "") {
+            const d = itemsD[parseInt(idxD, 10)];
+            if (d) {
+              const classeCoul = classesCouleurs[(num - 1) % classesCouleurs.length];
+              g.classList.add(classeCoul);
+              d.classList.add(classeCoul);
+              g.insertAdjacentHTML("beforeend", `<span class="badge-paire">Paire ${num}</span>`);
+              d.insertAdjacentHTML("beforeend", `<span class="badge-paire">Paire ${num}</span>`);
+              num++;
+            }
+          }
+        });
+        scoresExos[bloc.id].fait = (num - 1) === itemsG.length;
+        actualiserProgression();
+      }
+
+      itemsG.forEach((item, idxG) => {
+        item.dataset.idx = idxG;
+        item.addEventListener("click", () => {
+          if (copieValidee) return;
+          if (item.dataset.associeA !== undefined && item.dataset.associeA !== "") {
+            const ancienD = itemsD[parseInt(item.dataset.associeA, 10)];
+            if (ancienD) ancienD.dataset.prisPar = "";
+            item.dataset.associeA = "";
+            rafraichirBadges();
+            sauvegarderEtat();
+          }
+          itemsG.forEach(i => i.classList.remove("selectionne"));
+          item.classList.add("selectionne");
+          selGauche = item;
+        });
+      });
+
+      itemsD.forEach((itemD, idxD) => {
+        itemD.dataset.idx = idxD;
+        itemD.addEventListener("click", () => {
+          if (copieValidee) return;
+          if (itemD.dataset.prisPar !== undefined && itemD.dataset.prisPar !== "") {
+            const ancienG = itemsG[parseInt(itemD.dataset.prisPar, 10)];
+            if (ancienG) ancienG.dataset.associeA = "";
+            itemD.dataset.prisPar = "";
+            rafraichirBadges();
+            sauvegarderEtat();
+            if (!selGauche) return;
+          }
+          if (!selGauche) return;
+          selGauche.dataset.associeA = idxD;
+          itemD.dataset.prisPar = selGauche.dataset.idx;
+          selGauche.classList.remove("selectionne");
+          selGauche = null;
+          rafraichirBadges();
+          sauvegarderEtat();
+        });
+      });
+    }
+
+    /* 3. Tri en bacs libre */
+    function initTriBacs(bloc) {
+      let chipSelectionnee = null;
+      const reserve = bloc.querySelector(".tri-reserve");
+      const chips = Array.from(bloc.querySelectorAll(".tri-chip"));
+
+      chips.forEach((chip, idx) => {
+        chip.dataset.chipIdx = idx;
+        chip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (copieValidee) return;
+          if (chip.parentElement !== reserve) {
+            reserve.appendChild(chip);
+            chip.classList.remove("place", "selectionne");
+            chipSelectionnee = null;
+            scoresExos[bloc.id].fait = reserve.children.length === 0;
+            actualiserProgression();
+            sauvegarderEtat();
+            return;
+          }
+          chips.forEach(c => c.classList.remove("selectionne"));
+          chip.classList.add("selectionne");
+          chipSelectionnee = chip;
+        });
+      });
+
+      bloc.querySelectorAll(".tri-bac").forEach(bac => {
+        bac.addEventListener("click", () => {
+          if (copieValidee || !chipSelectionnee) return;
+          chipSelectionnee.classList.remove("selectionne");
+          chipSelectionnee.classList.add("place");
+          bac.querySelector(".tri-bac-contenu").appendChild(chipSelectionnee);
+          chipSelectionnee = null;
+          scoresExos[bloc.id].fait = reserve.children.length === 0;
+          actualiserProgression();
+          sauvegarderEtat();
+        });
+      });
+    }
+
+    /* 4. Texte à trous libre */
+    function initTexteTrous(bloc) {
+      let trouActif = null;
+      const trous = Array.from(bloc.querySelectorAll(".trou"));
+      const boutons = Array.from(bloc.querySelectorAll(".mot-banque"));
+
+      trous.forEach(t => {
+        t.textContent = "___";
+        t.addEventListener("click", () => {
+          if (copieValidee) return;
+          if (t.dataset.motPlace) {
+            const btnOrigine = boutons.find(b => b.textContent.trim() === t.dataset.motPlace);
+            if (btnOrigine) btnOrigine.classList.remove("utilise");
+            t.textContent = "___";
+            t.dataset.motPlace = "";
+            t.classList.remove("rempli");
+          }
+          trous.forEach(x => x.classList.remove("actif"));
+          t.classList.add("actif");
+          trouActif = t;
+          scoresExos[bloc.id].fait = trous.every(x => !!x.dataset.motPlace);
+          actualiserProgression();
+          sauvegarderEtat();
+        });
+      });
+
+      boutons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (copieValidee || btn.classList.contains("utilise")) return;
+          if (!trouActif) trouActif = trous.find(t => !t.dataset.motPlace);
+          if (!trouActif) return;
+          if (trouActif.dataset.motPlace) {
+            const ancienBtn = boutons.find(b => b.textContent.trim() === trouActif.dataset.motPlace);
+            if (ancienBtn) ancienBtn.classList.remove("utilise");
+          }
+          const mot = btn.textContent.trim();
+          trouActif.textContent = mot;
+          trouActif.dataset.motPlace = mot;
+          trouActif.classList.remove("actif");
+          trouActif.classList.add("rempli");
+          btn.classList.add("utilise");
+          trouActif = null;
+          scoresExos[bloc.id].fait = trous.every(x => !!x.dataset.motPlace);
+          actualiserProgression();
+          sauvegarderEtat();
+        });
+      });
+    }
+
+    /* 5. Chaîne d'énergie interactive */
+    function initChaineEnergie(bloc) {
+      let slotActif = null;
+      const slots = Array.from(bloc.querySelectorAll(".chaine-slot"));
+      const pills = Array.from(bloc.querySelectorAll(".energie-pill"));
+
+      slots.forEach(s => {
+        s.innerHTML = `<span style="font-size:0.75rem; opacity:0.75;">Énergie</span><span>[ ? ]</span>`;
+        s.addEventListener("click", () => {
+          if (copieValidee) return;
+          if (s.dataset.energiePlacee) {
+            s.innerHTML = `<span style="font-size:0.75rem; opacity:0.75;">Énergie</span><span>[ ? ]</span>`;
+            s.dataset.energiePlacee = "";
+            s.classList.remove("rempli");
+          }
+          slots.forEach(x => x.classList.remove("actif"));
+          s.classList.add("actif");
+          slotActif = s;
+          scoresExos[bloc.id].fait = slots.every(x => !!x.dataset.energiePlacee);
+          actualiserProgression();
+          sauvegarderEtat();
+        });
+      });
+
+      pills.forEach(pill => {
+        pill.addEventListener("click", () => {
+          if (copieValidee) return;
+          if (!slotActif) slotActif = slots.find(s => !s.dataset.energiePlacee);
+          if (!slotActif) return;
+          const nomEnergie = pill.dataset.energie;
+          slotActif.textContent = pill.textContent;
+          slotActif.dataset.energiePlacee = nomEnergie;
+          slotActif.classList.remove("actif");
+          slotActif.classList.add("rempli");
+          slotActif = null;
+          scoresExos[bloc.id].fait = slots.every(x => !!x.dataset.energiePlacee);
+          actualiserProgression();
+          sauvegarderEtat();
+        });
+      });
+    }
+
+    /* 6. Ordre libre */
+    function initOrdre(bloc) {
+      const liste = bloc.querySelector(".ordre-liste");
+      liste.querySelectorAll(".ordre-item").forEach(li => {
+        const divBtns = document.createElement("div");
+        divBtns.className = "ordre-btns";
+        divBtns.innerHTML = `<button type="button" onclick="deplacerItem(this, -1)">▲</button><button type="button" onclick="deplacerItem(this, 1)">▼</button>`;
+        li.appendChild(divBtns);
+      });
+      scoresExos[bloc.id].fait = true;
+    }
+
+    function deplacerItem(btn, dir) {
+      if (copieValidee) return;
+      const li = btn.closest(".ordre-item");
+      const ul = li.parentElement;
+      if (dir === -1 && li.previousElementSibling) ul.insertBefore(li, li.previousElementSibling);
+      if (dir === 1 && li.nextElementSibling) ul.insertBefore(li.nextElementSibling, li);
+      sauvegarderEtat();
+    }
+
+    /* 7. QCM libre */
+    function initQCM(bloc) {
+      bloc.querySelectorAll(".qcm-option").forEach(opt => {
+        opt.addEventListener("click", () => {
+          if (copieValidee) return;
+          bloc.querySelectorAll(".qcm-option").forEach(o => o.classList.remove("selectionne"));
+          opt.classList.add("selectionne");
+          scoresExos[bloc.id].fait = true;
+          actualiserProgression();
+          sauvegarderEtat();
+        });
+      });
+    }
+
+    /* 8. Cartes à choix multiples */
+    function initChoixMulti(bloc) {
+      const groupes = Array.from(bloc.querySelectorAll(".choix-groupe"));
+      groupes.forEach(groupe => {
+        groupe.querySelectorAll(".choix-carte").forEach(carte => {
+          carte.addEventListener("click", () => {
+            if (copieValidee) return;
+            groupe.querySelectorAll(".choix-carte").forEach(c => c.classList.remove("selectionne"));
+            carte.classList.add("selectionne");
+            scoresExos[bloc.id].fait = groupes.every(g => !!g.querySelector(".choix-carte.selectionne"));
+            actualiserProgression();
+            sauvegarderEtat();
+          });
+        });
+      });
+    }
+
+    function changerEtatSimu(btn, idEtat) {
+      const simu = btn.closest(".simu-conteneur");
+      simu.querySelectorAll(".simu-etat").forEach(e => e.classList.remove("actif"));
+      const cible = simu.querySelector("#" + idEtat);
+      if (cible) cible.classList.add("actif");
+    }
+
+    /* Correction globale au clic sur Validation finale */
+    function corrigerExercicesInteractifs() {
+      document.querySelectorAll("[data-exercice]").forEach(bloc => {
+        const type = bloc.dataset.exercice;
+        if (type === "redaction-ia") return;
+        const maxPts = scoresExos[bloc.id].max;
+        let ptsObtenus = 0;
+
+        if (type === "association") {
+          const itemsG = Array.from(bloc.querySelectorAll(".assoc-col:first-child .assoc-item"));
+          const itemsD = Array.from(bloc.querySelectorAll(".assoc-col:last-child .assoc-item"));
+          let bon = 0;
+          itemsG.forEach(g => {
+            g.classList.remove("selectionne");
+            const idxD = g.dataset.associeA;
+            if (idxD !== undefined && idxD !== "") {
+              const d = itemsD[parseInt(idxD, 10)];
+              const bG = g.querySelector(".badge-paire");
+              const bD = d ? d.querySelector(".badge-paire") : null;
+              if (d && d.dataset.paire === g.dataset.paire) {
+                g.classList.add("ok"); d.classList.add("ok");
+                if (bG) bG.textContent = "✓ " + bG.textContent;
+                if (bD) bD.textContent = "✓ " + bD.textContent;
+                bon++;
+              } else {
+                g.classList.add("ko"); if (d) d.classList.add("ko");
+                if (bG) bG.textContent = "✗ " + bG.textContent;
+                if (bD) bD.textContent = "✗ " + bD.textContent;
+              }
+            } else {
+              g.classList.add("ko");
+            }
+          });
+          ptsObtenus = arrondirNote((bon / itemsG.length) * maxPts);
+        }
+
+        if (type === "tri-bacs") {
+          const totalChips = bloc.querySelectorAll(".tri-chip").length;
+          let bon = 0;
+          bloc.querySelectorAll(".tri-reserve .tri-chip").forEach(c => {
+            c.classList.add("ko");
+            c.textContent = "✗ " + c.textContent;
+          });
+          bloc.querySelectorAll(".tri-bac").forEach(bac => {
+            const cible = bac.dataset.bacCible;
+            bac.querySelectorAll(".tri-chip").forEach(chip => {
+              chip.classList.remove("place", "selectionne");
+              if (chip.dataset.bac === cible) {
+                chip.classList.add("ok");
+                chip.textContent = "✓ " + chip.textContent;
+                bon++;
+              } else {
+                chip.classList.add("ko");
+                chip.textContent = "✗ " + chip.textContent;
+              }
+            });
+          });
+          ptsObtenus = arrondirNote((bon / totalChips) * maxPts);
+        }
+
+        if (type === "texte-trous") {
+          const trous = Array.from(bloc.querySelectorAll(".trou"));
+          let bon = 0;
+          trous.forEach(t => {
+            t.classList.remove("rempli", "actif");
+            const repEleve = (t.dataset.motPlace || "").trim().toLowerCase();
+            if (repEleve && repEleve === t.dataset.rep.trim().toLowerCase()) {
+              t.classList.add("ok");
+              t.textContent = "✓ " + t.textContent;
+              bon++;
+            } else {
+              t.classList.add("ko");
+              t.textContent = "✗ " + t.textContent;
+            }
+          });
+          ptsObtenus = arrondirNote((bon / trous.length) * maxPts);
+        }
+
+        if (type === "chaine-energie") {
+          const slots = Array.from(bloc.querySelectorAll(".chaine-slot"));
+          let bon = 0;
+          slots.forEach(s => {
+            s.classList.remove("rempli", "actif");
+            const repEleve = (s.dataset.energiePlacee || "").trim().toLowerCase();
+            if (repEleve && repEleve === s.dataset.rep.trim().toLowerCase()) {
+              s.classList.add("ok");
+              s.textContent = "✓ " + s.textContent;
+              bon++;
+            } else {
+              s.classList.add("ko");
+              s.textContent = "✗ " + (s.dataset.energiePlacee ? s.textContent : "Vide");
+            }
+          });
+          ptsObtenus = arrondirNote((bon / slots.length) * maxPts);
+        }
+
+        if (type === "ordre") {
+          const items = Array.from(bloc.querySelectorAll(".ordre-item"));
+          let bon = 0;
+          items.forEach((li, idx) => {
+            if (parseInt(li.dataset.ordre, 10) === idx + 1) {
+              li.classList.add("ok");
+              li.insertAdjacentHTML("afterbegin", "<strong>✓ </strong>");
+              bon++;
+            } else {
+              li.classList.add("ko");
+              li.insertAdjacentHTML("afterbegin", "<strong>✗ </strong>");
+            }
+          });
+          ptsObtenus = arrondirNote((bon / items.length) * maxPts);
+        }
+
+        if (type === "qcm") {
+          const sel = bloc.querySelector(".qcm-option.selectionne");
+          if (sel) {
+            sel.classList.remove("selectionne");
+            if (sel.dataset.correct === "true") {
+              sel.classList.add("ok");
+              sel.textContent = "✓ " + sel.textContent;
+              ptsObtenus = maxPts;
+            } else {
+              sel.classList.add("ko");
+              sel.textContent = "✗ " + sel.textContent;
+            }
+          }
+        }
+
+        if (type === "choix-multi") {
+          const groupes = Array.from(bloc.querySelectorAll(".choix-groupe"));
+          let bon = 0;
+          groupes.forEach(g => {
+            const sel = g.querySelector(".choix-carte.selectionne");
+            if (sel) {
+              sel.classList.remove("selectionne");
+              if (sel.dataset.correct === "true") {
+                sel.classList.add("ok");
+                sel.textContent = "✓ " + sel.textContent;
+                bon++;
+              } else {
+                sel.classList.add("ko");
+                sel.textContent = "✗ " + sel.textContent;
+              }
+            } else {
+              g.insertAdjacentHTML("beforeend", `<div class="choix-carte ko">✗ (Aucune réponse sélectionnée)</div>`);
+            }
+          });
+          ptsObtenus = arrondirNote((bon / groupes.length) * maxPts);
+        }
+
+        scoresExos[bloc.id].pts = ptsObtenus;
+        const badge = bloc.querySelector(".exo-pts");
+        if (badge) {
+          badge.textContent = `${ptsObtenus} / ${maxPts} pt(s)`;
+          badge.classList.toggle("valide", ptsObtenus >= maxPts * 0.6);
+          badge.classList.toggle("echoue", ptsObtenus < maxPts * 0.6);
+        }
+        const corrige = bloc.querySelector(".corrige-exo");
+        if (corrige) corrige.classList.add("visible");
+      });
+    }
+
+    function sauvegarderEtat() {
+      const etat = {
+        nom: document.getElementById("eleve-nom").value,
+        prenom: document.getElementById("eleve-prenom").value,
+        classe: document.getElementById("eleve-classe").value,
+        dossier: document.getElementById("check-dossier").checked,
+        textes: {}
+      };
+      document.querySelectorAll("textarea").forEach((t, i) => etat.textes[i] = t.value);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(etat));
+    }
+
+    function chargerEtat() {
+      try {
+        const brut = localStorage.getItem(STORAGE_KEY);
+        if (!brut) return;
+        const etat = JSON.parse(brut);
+        if (etat.nom) document.getElementById("eleve-nom").value = etat.nom;
+        if (etat.prenom) document.getElementById("eleve-prenom").value = etat.prenom;
+        if (etat.classe) document.getElementById("eleve-classe").value = etat.classe;
+        if (etat.dossier) document.getElementById("check-dossier").checked = etat.dossier;
+        document.querySelectorAll("textarea").forEach((t, i) => {
+          if (etat.textes && etat.textes[i]) {
+            t.value = etat.textes[i];
+            t.dispatchEvent(new Event("input"));
+          }
+        });
+      } catch (e) {}
+    }
+
+    function reinitialiserActivite() {
+      if (confirm("Voulez-vous vraiment effacer toutes vos réponses sur cette activité ?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    }
+
+    async function genererBilanPDF() {
+      const nom = document.getElementById("eleve-nom").value.trim().toUpperCase();
+      const prenom = document.getElementById("eleve-prenom").value.trim();
+      const classe = document.getElementById("eleve-classe").value;
+      if (!nom || !prenom || !classe) {
+        alert("Renseigne d'abord ton Nom, ton Prénom et ta Classe en haut de la page !");
+        document.getElementById("carte-identite").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      const btn = document.getElementById("btn-valider-bilan");
+      const statut = document.getElementById("statut-validation");
+
+      if (!copieValidee) {
+        const blocsIA = Array.from(document.querySelectorAll("[data-exercice='redaction-ia']"));
+        const blocIncomplet = blocsIA.find(b => {
+          const ta = b.querySelector("textarea");
+          const minC = parseInt(b.dataset.minChars || "80", 10);
+          return (ta ? ta.value.trim().length : 0) < minC;
+        });
+
+        if (blocIncomplet) {
+          const ta = blocIncomplet.querySelector("textarea");
+          const minC = parseInt(blocIncomplet.dataset.minChars || "80", 10);
+          const actuel = ta ? ta.value.trim().length : 0;
+          const titre = blocIncomplet.querySelector(".exo-titre")?.textContent || "Question rédigée";
+          if (ta) {
+            ta.style.borderColor = "var(--erreur)";
+            ta.style.boxShadow = "0 0 0 3px rgba(220, 38, 38, 0.15)";
+          }
+          blocIncomplet.scrollIntoView({ behavior: "smooth", block: "center" });
+          alert(`Validation impossible : ta réponse à « ${titre} » est trop courte (${actuel} / ${minC} caractères minimum).\n\nRédige une phrase complète d'au moins ${minC} caractères avant de valider ta copie.`);
+          if (ta) ta.focus();
+          return;
+        }
+
+        if (!confirm("Es-tu prêt(e) à valider définitivement ta copie et générer ton bilan corrigé en PDF ?")) {
+          return;
+        }
+        btn.disabled = true;
+        statut.textContent = "⏳ Correction complète et analyse de l'orthographe en cours...";
+
+        corrigerExercicesInteractifs();
+        for (const bloc of blocsIA) {
+          await evaluerQuestionSilencieuse(bloc);
+          await new Promise(r => setTimeout(r, 700));
+        }
+
+        const resOrtho = await evaluerOrthographeGlobale(blocsIA);
+        const noteOrtho = resOrtho.note;
+
+        const corrigeSynthese = document.getElementById("synthese-corrige-officiel");
+        if (corrigeSynthese) corrigeSynthese.style.display = "block";
+
+        const totaux = { N1: [0,0], N2: [0,0], N3: [0,0], N4: [0,0], OUV: [0,0] };
+        Object.values(scoresExos).forEach(s => {
+          if (totaux[s.niveau]) { totaux[s.niveau][0] += s.pts; totaux[s.niveau][1] += s.max; }
+        });
+
+        let gPts = noteOrtho + totaux.OUV[0];
+        let gMax = 2 + totaux.OUV[1];
+        const nomsPaliers = { N1: "Connaissance", N2: "Compréhension", N3: "Application", N4: "Analyse" };
+        const valides = {};
+
+        ["N1", "N2", "N3", "N4"].forEach(n => {
+          const pts = arrondirNote(totaux[n][0]);
+          const max = totaux[n][1];
+          gPts += pts; gMax += max;
+          const ok = pts >= 3;
+          valides[n] = ok;
+
+          document.getElementById("bilan-" + n).textContent = `${pts} / ${max}`;
+          const tag = document.getElementById("tag-" + n);
+          tag.textContent = ok ? "Validé" : "Non validé";
+          tag.className = "tag-statut " + (ok ? "ok" : "ko");
+
+          const palier = document.getElementById("palier-" + n);
+          palier.textContent = `${n} : ${nomsPaliers[n]} (${pts}/${max}) ${ok ? "✓" : "✗"}`;
+          palier.className = "palier-pill " + (ok ? "ok" : "ko");
+        });
+
+        document.getElementById("bilan-OUV").textContent = `${arrondirNote(totaux.OUV[0])} / ${totaux.OUV[1]}`;
+        document.getElementById("bilan-ORTHO").textContent = `${noteOrtho} / 2`;
+
+        const note20 = gMax > 0 ? Math.round((gPts / gMax) * 200) / 10 : 0;
+        document.getElementById("note-sur-20").textContent = `${note20.toFixed(1).replace('.', ',')} / 20`;
+        document.getElementById("total-brut").textContent = `${arrondirNote(gPts)} / ${gMax} pts`;
+        document.getElementById("bilan-eleve-identite").textContent = `${nom} ${prenom} — Classe : ${classe}`;
+
+        const compBox = document.getElementById("comp-eval-box");
+        const compPill = document.getElementById("comp-statut-pill");
+        const compExp = document.getElementById("comp-explication");
+        let statutCompetence = "";
+
+        if (!valides.N1) {
+          compBox.className = "comp-eval-box niv-rouge";
+          statutCompetence = "INSUFFISANT (Rouge) — N1 non atteint";
+          compPill.textContent = statutCompetence;
+          compExp.innerHTML = `Le niveau <strong>N1</strong> n'est pas encore validé (${arrondirNote(totaux.N1[0])}/5 — seuil attendu : 3/5). Revois les vidéos de cours et les fiches de structuration. <em>(Règle : validation progressive de N1 à N4 à partir de 3/5 par niveau)</em>.`;
+        } else if (!valides.N2) {
+          compBox.className = "comp-eval-box niv-rouge";
+          statutCompetence = "INSUFFISANT (Rouge) — Niveau N1 validé";
+          compPill.textContent = statutCompetence;
+          compExp.innerHTML = `Tu as validé uniquement le niveau <strong>N1 (Connaissance : ${arrondirNote(totaux.N1[0])}/5)</strong>. Pour passer au niveau jaune (Fragile), il faut également valider le niveau <strong>N2 (Compréhension : ${arrondirNote(totaux.N2[0])}/5, seuil 3/5)</strong>.`;
+        } else if (!valides.N3) {
+          compBox.className = "comp-eval-box niv-jaune";
+          statutCompetence = "FRAGILE (Jaune) — Niveaux N1 et N2 validés";
+          compPill.textContent = statutCompetence;
+          compExp.innerHTML = `Les niveaux <strong>N1 et N2</strong> sont validés ! Consolide le niveau <strong>N3 (Application : ${arrondirNote(totaux.N3[0])}/5, seuil 3/5)</strong> pour atteindre le niveau Vert (Satisfaisant).`;
+        } else if (!valides.N4) {
+          compBox.className = "comp-eval-box niv-vert";
+          statutCompetence = "SATISFAISANT (Vert) — Niveaux N1, N2 et N3 validés";
+          compPill.textContent = statutCompetence;
+          compExp.innerHTML = `Bon travail ! Les niveaux <strong>N1, N2 et N3</strong> sont validés. Il ne reste plus qu'à valider le niveau <strong>N4 (Analyse : ${arrondirNote(totaux.N4[0])}/5, seuil 3/5)</strong> pour atteindre le niveau Vert foncé (Très satisfaisant).`;
+        } else {
+          compBox.className = "comp-eval-box niv-vert-fonce";
+          statutCompetence = "TRÈS SATISFAISANT (Vert foncé) — Niveaux N1, N2, N3 et N4 validés";
+          compPill.textContent = statutCompetence;
+          compExp.innerHTML = `Félicitations ! Tous les niveaux progressifs de <strong>N1 à N4</strong> sont validés (au moins 3/5 à chaque niveau).`;
+        }
+
+        const orthoBox = document.getElementById("encadre-ortho");
+        orthoBox.className = "encadre-ortho" + (noteOrtho >= 1.5 ? " ok" : "");
+        orthoBox.innerHTML = `<strong>Orthographe et grammaire (${noteOrtho} / 2 pts) :</strong> ${resOrtho.commentaire}`;
+
+        document.getElementById("bilan-resultat-complet").classList.add("visible");
+        const consigneBilanEl = document.getElementById("bilan-consigne");
+        if (consigneBilanEl) consigneBilanEl.style.display = "none";
+
+        await new Promise(r => setTimeout(r, 700));
+        await genererAppreciationGeneraleIA(prenom, note20, totaux, noteOrtho, statutCompetence);
+
+        copieValidee = true;
+        afficherHUDNotes(note20);
+        btn.disabled = false;
+        statut.textContent = "✔️ Copie validée, corrigés affichés et bilan PDF prêt !";
+      }
+
+      document.title = `${nom}_${prenom}_${CONFIG_ACTIVITE.idActivite}`;
+      setTimeout(() => window.print(), 300);
+    }
+  </script>
+</body>
+</html>
+
